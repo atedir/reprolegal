@@ -141,7 +141,7 @@ Rules:
 - Change scenarios, probabilities and practical advice only where the new facts require it, and stay cautious. Never present an unconfirmed report as fact.
 - New sources go at the end of the numbered sources list, as <li><a href="https://...">Outlet, what, date</a></li>. Keep the existing sources unless one is now wrong.
 - The very end of the body is the update history: if it is not there yet, add <h2>Update history</h2><ul>…</ul> after the sources (Ukrainian: <h2>Історія оновлень</h2>). Add today's entry at the top of the list: <li><strong>D Month YYYY.</strong> What changed, in one or two sentences.</li> (Ukrainian date: "D місяця YYYY").
-- HTML: only <p> <h2> <h3> <ul> <ol> <li> <blockquote> <strong> <em> <a href="...">, every tag closed, no attributes other than href, no inline styles, no <div>. Internal links stay as they are (English /..., Ukrainian /ua/...). Do not add the "Further reading" list or the closing disclaimer; the template adds them.
+- HTML: only <p> <h2> <h3> <ul> <ol> <li> <blockquote> <strong> <em> <a href="..."> <table> <tr> <th> <td>, every tag closed, no attributes other than href, no inline styles, no <div>. Internal links stay as they are (English /..., Ukrainian /ua/...). Do not add the "Further reading" list or the closing disclaimer; the template adds them.
 - Title, description and lede: keep them unless they are now wrong. The description stays under 160 characters.
 
 Return exactly this format, nothing before or after:
@@ -188,7 +188,7 @@ Approve only if "blocking" is empty.`;
 
 // ---- checks on the editor's HTML ----------------------------------------------
 
-const ALLOWED = ['p', 'h2', 'h3', 'ul', 'ol', 'li', 'blockquote', 'strong', 'em', 'a'];
+const ALLOWED = ['p', 'h2', 'h3', 'ul', 'ol', 'li', 'blockquote', 'strong', 'em', 'a', 'table', 'tr', 'th', 'td'];
 async function problems(html, l, oldHtml) {
   const out = [];
   for (const m of html.matchAll(/<\/?([a-z0-9]+)([^>]*)>/gi)) {

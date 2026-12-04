@@ -1,6 +1,11 @@
 (function(){
  if(typeof DEST==='undefined'||!document.getElementById('combo'))return;
  var I=window.MATCH_I18N||{}, t=function(s){return (s&&I[s])||s};
+ // this page's language folder, so links stay in the reader's language
+ var P=(location.pathname.match(/^\/(ua|de|fr|es|it)(?=\/)/)||[''])[0];
+ var PILL={ok:'Regulated by statute',mid:'Practised, no dedicated statute','new':'New market, little practice'};
+ // a legal change under way: shown on the card whatever the applicant's situation, matched or ruled out
+ function alert(d){return d.alert?'<div class="dalert"><b>'+t(d.alert.k)+'</b> '+t(d.alert.t)+' <a href="'+P+'/blog/'+d.alert.slug+'">'+t('What changed →')+'</a></div>':''}
 
 var WHO={married:'a married couple',unmarried:'an unmarried couple',samesex:'a same-sex couple',singlef:'a single father',singlem:'a single mother'};
 var WHOSHORT={married:'Married couples',unmarried:'Unmarried couples',samesex:'Same-sex couples',singlef:'Single fathers',singlem:'Single mothers'};
@@ -49,14 +54,14 @@ function render(){
  var match=DEST.filter(function(d){return d.allows.indexOf(who)>-1}), blocked=DEST.filter(function(d){return d.allows.indexOf(who)===-1});
  document.getElementById('tally').innerHTML='<span><b>'+match.length+' '+t('of')+' '+DEST.length+'</b> '+t('destinations accept')+' '+t(WHO[who])+' '+t('resident in')+' '+t(chosen.n)+'.</span><span>'+t('Back home afterwards:')+' <b>'+t(GROUPSHORT[chosen.g])+'</b></span>';
  document.getElementById('cards').innerHTML=match.length?match.map(function(d){
-  return '<div class="dcardc"><div class="top"><div><h3>'+d.n+'</h3><div class="region">'+d.r+'</div></div><span class="pill st-'+d.status+'">'+t(d.status==='ok'?'Regulated by statute':'Practised, no statute')+'</span></div>'+
+  return '<div class="dcardc"><div class="top"><div><h3>'+d.n+'</h3><div class="region">'+d.r+'</div></div><span class="pill st-'+d.status+'">'+t(PILL[d.status])+'</span></div>'+alert(d)+
   '<p class="d">'+t(d.d)+'</p><div class="who">'+Object.keys(WHO).map(function(k){var y=d.allows.indexOf(k)>-1;return '<span class="'+(y?'yes':'')+'">'+(y?'✓ ':'')+t(WHOSHORT[k])+'</span>'}).join('')+'</div>'+
   '<div class="meta"><span>'+t('Typical programme')+'<b>'+d.cost+'</b></span><span>'+t('Typical duration')+'<b>'+t(d.time)+'</b></span></div>'+
   '<div class="athome"><b>'+t('Back in')+' '+t(chosen.n)+':</b> '+t(GROUPNOTE[chosen.g])+'</div>'+
-  '<div style="margin-top:20px"><a class="go" href="/countries/'+d.slug+'" style="font-family:var(--disp);font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--amber-dk)">Read about '+d.n+' →</a></div></div>'}).join('')
+  '<div style="margin-top:20px"><a class="go" href="'+P+'/countries/'+d.slug+'" style="font-family:var(--disp);font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--amber-dk)">Read about '+d.n+' →</a></div></div>'}).join('')
   :'<div class="emptystate">'+t('No destination in our list accepts')+' '+t(WHO[who])+' '+t('at the moment. That is worth a call rather than a form — the picture changes, and there may be a route we would only discuss case by case.')+'</div>';
  document.getElementById('blockedWrap').innerHTML=blocked.length?'<div class="sechead">'+t('Ruled out for your situation')+'</div><div class="cards">'+blocked.map(function(d){
-  return '<div class="dcardc no"><div class="top"><div><h3>'+d.n+'</h3><div class="region">'+d.r+'</div></div><span class="pill st-mid">Restricted</span></div><p class="d">'+d.d+'</p><div class="blocked">Does not accept '+WHO[who]+'.</div></div>'}).join('')+'</div>':''}
+  return '<div class="dcardc no"><div class="top"><div><h3>'+d.n+'</h3><div class="region">'+d.r+'</div></div><span class="pill st-mid">'+t('Restricted')+'</span></div>'+alert(d)+'<p class="d">'+d.d+'</p><div class="blocked">Does not accept '+WHO[who]+'.</div></div>'}).join('')+'</div>':''}
 document.getElementById('whoChips').addEventListener('change',render);
 drawChips();render();
 
