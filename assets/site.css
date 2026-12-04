@@ -634,3 +634,9 @@ html.rlp-open{overflow:hidden}
   .rlp-micro{margin-top:10px;font-size:11.5px}
 }
 @media print{.rlp-bg{display:none}}
+
+/* legal-update notice at the top of a country page */
+.notice{border:1px solid var(--amber);background:#FBF6F0;padding:22px 26px 20px;margin:0 0 34px}
+.notice .k{font-family:var(--disp);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--amber-dk)}
+.prose .notice p{margin:10px 0 14px;font-size:16px}
+.notice a{font-family:var(--disp);font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--amber-dk);text-decoration:none}
