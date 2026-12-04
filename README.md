@@ -36,6 +36,14 @@ UI strings live in `content/i18n/<code>.json`. Articles are translated in CI: th
 workflow translates its new article, and `translate-journal.yml` fills in anything missing
 (run by hand, or automatically when an English article is pushed).
 
+Tracked articles (`content/tracked-articles.json`) are kept up to date by
+`update-tracked.yml`, every three days: a watcher looks for news; on a change, a deep
+researcher verifies it, an editor updates the English article and the Ukrainian original,
+and a legal critic re-checks it independently. Only an approved update is published (the
+other languages are re-translated from it); otherwise an issue is opened. With no news only
+the article's "Last checked" date moves. To track another article, add it to the JSON and
+give its pages the tracking box (`tracked-checked` meta; see `articleHtml` in `scripts/lib/article.mjs`).
+
 ## Local
 ```
 npx wrangler dev

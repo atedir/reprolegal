@@ -6,6 +6,7 @@
  * backfills the whole journal.
  *   node scripts/translate-posts.mjs                    everything missing
  *   node scripts/translate-posts.mjs --only=<slug>      one article (re-translates it)
+ *   ... --langs=de,fr,es,it                             only these languages (e.g. to keep a hand-written Ukrainian original)
  *   TRANSLATE_LIMIT=10 node scripts/translate-posts.mjs  at most ten files this run
  *   TRANSLATE_DRY=1 ...                                  no API calls; marks the text instead, for testing the pipeline
  * Requires: ANTHROPIC_API_KEY (unless TRANSLATE_DRY)
@@ -18,6 +19,8 @@ const MODEL = 'claude-sonnet-5';
 const DRY = !!process.env.TRANSLATE_DRY;
 const LIMIT = parseInt(process.env.TRANSLATE_LIMIT || '0', 10) || Infinity;
 const ONLY = (process.argv.find(a => a.startsWith('--only=')) || '').slice(7);
+const LANGS_ARG = (process.argv.find(a => a.startsWith('--langs=')) || '').slice(8);
+const TARGETS = LANGS.filter(l => l.dir && (!LANGS_ARG || LANGS_ARG.split(',').includes(l.code)));
 const PARALLEL = 4;
 
 // the words the rest of the site already uses, so an article reads like its neighbours
@@ -85,7 +88,7 @@ const run = async () => {
   for (const f of files) {
     const slug = f.slice(0, -5);
     if (ONLY && slug !== ONLY) continue;
-    for (const l of LANGS.filter(l => l.dir)) {
+    for (const l of TARGETS) {
       if (!ONLY && await exists(inDir(l, `blog/${f}`))) continue;
       jobs.push({ slug, l });
     }
@@ -107,6 +110,7 @@ const run = async () => {
       readMinutes: src.readMinutes || Math.max(3, Math.round(src.body.replace(/<[^>]+>/g, ' ').split(/\s+/).length / 200)),
       title: esc(tr.title), description: esc(tr.description), lede: tr.lede,
       bodyHtml: await localiseLinks(tr.body, l), ogImage: src.ogImage, ch: chromes[l.code],
+      modified: src.modified, checked: src.checked,
     });
     await fs.mkdir(inDir(l, 'blog'), { recursive: true });
     await fs.writeFile(inDir(l, `blog/${slug}.html`), html);

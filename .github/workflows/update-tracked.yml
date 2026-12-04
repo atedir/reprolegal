@@ -1,0 +1,113 @@
+name: Keep tracked articles up to date
+
+# Every three days, checks the articles in content/tracked-articles.json for news
+# (scripts/update-tracked.mjs). Nothing new: only "Last checked" moves. A change:
+# deep research, an edit of the English article and the Ukrainian original, and a
+# legal critic who verifies it independently. Only an approved update is published;
+# the other languages are then re-translated from the new English text. If the critic
+# does not approve, nothing is published and an issue is opened for a human.
+on:
+  schedule:
+    - cron: '0 6 */3 * *'
+  workflow_dispatch:
+    inputs:
+      slug:
+        description: 'Only this article (slug); empty for all'
+        required: false
+      force:
+        description: 'Skip the watcher and research anyway (testing)'
+        type: boolean
+        default: false
+      dry:
+        description: 'Dry run: no API calls, only moves "Last checked"'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: generate-post
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Anthropic SDK
+        run: npm install --no-save --no-package-lock @anthropic-ai/sdk
+
+      - name: Check for news, research, edit, legal review
+        id: update
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          UPDATE_DRY: ${{ inputs.dry && '1' || '' }}
+        run: |
+          args=""
+          [ -n "${{ inputs.slug }}" ] && args="$args --slug=${{ inputs.slug }}"
+          [ "${{ inputs.force }}" = "true" ] && args="$args --force"
+          node scripts/update-tracked.mjs $args
+
+      - name: Re-translate updated articles (the Ukrainian original is edited, not translated)
+        if: steps.update.outputs.updated != ''
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          for slug in ${{ steps.update.outputs.updated }}; do
+            node scripts/translate-posts.mjs --only=$slug --langs=de,fr,es,it
+          done
+
+      - name: Journal listings, cross-links, header, sitemap
+        run: |
+          python3 scripts/paginate-blog.py
+          python3 scripts/link-articles.py
+          python3 scripts/link-countries.py
+          python3 scripts/sync-header.py
+          python3 scripts/build-alternates.py
+
+      - name: Structural check
+        run: |
+          python3 scripts/check-pages.py
+          python3 scripts/sync-header.py --check
+          python3 scripts/check-css.py
+
+      - name: Commit
+        id: commit
+        run: |
+          git config user.name  "reprolegal-bot"
+          git config user.email "bot@reprolegal.com"
+          git add blog blog.html sitemap.xml countries ua de fr es it
+          if git diff --staged --quiet; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            if [ -n "${{ steps.update.outputs.updated }}" ]; then
+              git commit -m "content: tracked-article update (${{ steps.update.outputs.updated }})"
+            else
+              git commit -m "content: tracked articles checked, no change"
+            fi
+            git pull --rebase origin main
+            git push
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      # a push made with GITHUB_TOKEN does not trigger deploy.yml, so deploy here
+      - name: Deploy to Cloudflare
+        if: steps.commit.outputs.changed == 'true'
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+      - name: Ask a human when the critic said no
+        if: steps.update.outputs.review == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh issue create --title "Tracked article needs review ($(date -u +%F))" --body-file .update/report.md

@@ -97,13 +97,26 @@ export async function chrome(l) {
 export const esc = s => String(s).replace(/&(?!(amp|quot|lt|gt|#\d+);)/g, '&amp;')
   .replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
+// A tracked article (content/tracked-articles.json) carries two more dates: when its
+// content last changed (modified) and when scripts/update-tracked.mjs last looked for
+// news (checked). It then says so at the top, so readers know to come back.
+export function trackedNotice(T, code, checked) {
+  return `<div class="notice live"><div class="k">${t(T, 'Live article')}</div>`
+    + `<p>${t(T, 'We monitor this topic and update this article whenever the law or its timetable changes.')} `
+    + `${t(T, 'Last checked:')} <span class="checked">${humanDate(checked, code)}</span>. `
+    + `${t(T, 'Bookmark this page and check back before you make a decision.')}</p></div>`;
+}
+
 export async function articleHtml({ code = 'en', title, description, lede, category, readMinutes,
-                                   bodyHtml, slug, iso, ogImage, ch }) {
+                                   bodyHtml, slug, iso, ogImage, ch, modified, checked }) {
   const l = lang(code);
   const T = await strings(code);
   const pre = urlPrefix(l);
   const url = `${SITE}${pre}/blog/${slug}`;
   const human = humanDate(iso, code);
+  const mod = modified && modified.slice(0, 10) !== iso.slice(0, 10) ? modified : null;
+  const tracked = checked
+    ? `\n<meta property="article:modified_time" content="${modified || iso}" />\n<meta name="tracked-checked" content="${checked}" />` : '';
   const og = ogImage
     ? `<meta property="og:image:width" content="1200" />\n<meta property="og:image:height" content="630" />\n<meta property="og:image" content="${ogImage}" />`
     : `<meta property="og:image" content="${SITE}/img/og.png" />`;
@@ -116,7 +129,7 @@ export async function articleHtml({ code = 'en', title, description, lede, categ
 <meta name="description" content="${description}" />
 <link rel="canonical" href="${url}" />
 <meta property="og:type" content="article" />
-<meta property="article:published_time" content="${iso}" />
+<meta property="article:published_time" content="${iso}" />${tracked}
 <meta name="read-minutes" content="${readMinutes}" />
 <meta property="og:title" content="${title}" />
 <meta property="og:description" content="${description}" />
@@ -133,7 +146,7 @@ ${og}
 <link rel="stylesheet" href="/assets/site.css" />
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Article","headline":${JSON.stringify(title)},
-"description":${JSON.stringify(description)},"inLanguage":"${code}","datePublished":"${iso}","dateModified":"${iso}",
+"description":${JSON.stringify(description)},"inLanguage":"${code}","datePublished":"${iso}","dateModified":"${mod || iso}",
 "author":{"@type":"Organization","name":"ReproLegal"},"publisher":{"@type":"Organization","name":"ReproLegal"},
 "mainEntityOfPage":"${url}"}
 </script>
@@ -148,11 +161,11 @@ ${ch.drawer}
   <h1>${title}</h1>
   <p>${lede || description}</p>
   <div style="margin-top:20px">
-    <span class="views" id="views">—</span> <span class="views pubdate">· ${human}</span>
+    <span class="views" id="views">—</span> <span class="views pubdate">· ${human}</span>${mod ? ` <span class="views pubdate updated">· ${t(T, 'Updated')} ${humanDate(mod, code)}</span>` : ''}
   </div>
 </div></div>
 <section style="padding:80px 0"><div class="wrap"><div class="prose">
-${bodyHtml}
+${checked ? trackedNotice(T, code, checked) + '\n' : ''}${bodyHtml}
 <div class="factbox"><div class="k">${t(T, 'Not medical or legal advice')}</div>${t(T, 'This article describes how programmes are structured. Eligibility and recognition depend on your country of residence — confirm your route with local counsel.')}</div>
 </div></div></section>
 ${ch.foot}
@@ -182,20 +195,29 @@ function proseInner(s) {
   return s.slice(from);
 }
 
-export function readArticle(html) {
+const reEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/** T: that language's strings, for reading an article that is not in English. */
+export function readArticle(html, T = null) {
   const pick = re => (html.match(re) || [])[1];
   const unesc = s => s && s.trim();
   // the sibling list is rebuilt per language by link-articles.py, and the disclaimer by the template
+  const further = new RegExp('\\n?<h2>' + reEsc(t(T, 'Further reading')) + '<\\/h2>\\s*<ul>[\\s\\S]*?<\\/ul>\\n?');
+  const factbox = T ? new RegExp('\\s*<div class="factbox"><div class="k">' + reEsc(t(T, 'Not medical or legal advice'))
+                                 + '<\\/div>[\\s\\S]*?<\\/div>\\s*$') : STANDARD_FACTBOX;
   let body = proseInner(html)
-    .replace(/\n?<h2>Further reading<\/h2>\s*<ul>[\s\S]*?<\/ul>\n?/, '\n')
-    .replace(STANDARD_FACTBOX, '')
-    .trim();
+    .replace(further, '\n')
+    .replace(factbox, '')
+    .trim()
+    .replace(/^<div class="notice live">[\s\S]*?<\/p><\/div>\s*/, '');
   return {
     title: unesc(pick(/<title>([\s\S]*?)\s*\|\s*ReproLegal<\/title>/)),
     description: unesc(pick(/<meta name="description" content="([^"]*)"/)),
     lede: unesc(pick(/<h1>[\s\S]*?<\/h1>\s*<p>([\s\S]*?)<\/p>/)),
     category: unesc(pick(/· ([A-Za-z ]+)<\/div>\s*<h1>/)),
     iso: pick(/article:published_time" content="([^"]+)"/),
+    modified: pick(/article:modified_time" content="([^"]+)"/),
+    checked: pick(/<meta name="tracked-checked" content="([^"]+)"/),
     readMinutes: parseInt(pick(/<meta name="read-minutes" content="(\d+)"/) || '0', 10) || null,
     ogImage: pick(/<meta property="og:image" content="([^"]+)"/),
     body,

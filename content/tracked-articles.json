@@ -1,0 +1,43 @@
+{
+  "_about": "Articles that scripts/update-tracked.mjs re-checks every three days (.github/workflows/update-tracked.yml). topic and watch tell the agents what counts as news; sources are good places to start looking. The articles' own text, in blog/ and ua/blog/, is the record of what we have already published.",
+  "articles": [
+    {
+      "slug": "colombia-moves-to-ban-surrogacy-what-changed-and-what-to-do",
+      "topic": "Colombia's bill to ban surrogacy: Proyecto de Ley Estatutaria 215/2026 Cámara (\"prohibición de la explotación reproductiva mediante la gestación subrogada\"), approved in first debate by the Comisión Primera of the Cámara de Representantes on 18 November 2026.",
+      "watch": [
+        "A vote in the plenary of the Cámara de Representantes (second debate); the sponsors aimed for before 16 December 2026.",
+        "Whether the bill is handled as an ordinary law instead of a statutory (estatutaria) law.",
+        "Extraordinary sessions, or a government request for urgent consideration (mensaje de urgencia).",
+        "Appointment of rapporteurs and votes in the Senate's Comisión Primera and the Senate plenary.",
+        "Amendments: a transition period, an altruistic-only model, a ban limited to foreigners, sanctions.",
+        "The 20 June 2027 deadline for a statutory law and the Constitutional Court's automatic review.",
+        "The bill being archived, withdrawn or failing.",
+        "New Constitutional Court rulings or official guidance on surrogacy in Colombia."
+      ],
+      "sources": [
+        "camara.gov.co (gaceta and project tracker)",
+        "senado.gov.co",
+        "Colombian national press: El Tiempo, El Espectador, Semana, Infobae Colombia"
+      ]
+    },
+    {
+      "slug": "georgia-announces-full-surrogacy-ban-what-we-know-and-what-to-do",
+      "topic": "Georgia's announced total ban on surrogacy for citizens and foreigners (statement by Georgian Dream majority leader Irakli Kirtskhalia on 22 November 2026, backed by Prime Minister Irakli Kobakhidze). Surrogacy is currently legal under Article 143 of the Law of Georgia on Health Care.",
+      "watch": [
+        "Registration of the bill in the Parliament of Georgia (number, date, text) and any accelerated procedure.",
+        "Readings and adoption, the president's signature, publication and the date of entry into force.",
+        "Transitional provisions: ongoing pregnancies, embryos already created or stored, contracts already signed.",
+        "Whether IVF or embryo storage is restricted to citizens, and any rules on exporting embryos.",
+        "Sanctions (criminal or administrative) for clinics, agencies, intermediaries or intended parents.",
+        "An exception for altruistic surrogacy within the family.",
+        "The end of the autumn session (around 18 December 2026), extraordinary sittings, the spring session from February 2027.",
+        "GRETA's (Council of Europe) report on Georgia, and the government delaying, softening or dropping the plan."
+      ],
+      "sources": [
+        "parliament.ge (bills and agenda)",
+        "matsne.gov.ge (official legal gazette)",
+        "Interpressnews, Georgia Today, OC Media, JAMnews, Civil.ge"
+      ]
+    }
+  ]
+}

@@ -56,8 +56,10 @@ for relpath in rel_pages():
         if code == 'x-default': continue
         loc = SITE + u
         f = file_in(code, relpath)
-        iso = re.search(r'article:published_time" content="(\d{4}-\d\d-\d\d)', open(f, encoding='utf-8').read())
-        mod = lastmod.get(loc) or (iso.group(1) if iso else today)
+        page = open(f, encoding='utf-8').read()
+        iso = re.search(r'article:published_time" content="(\d{4}-\d\d-\d\d)', page)
+        upd = re.search(r'article:modified_time" content="(\d{4}-\d\d-\d\d)', page)   # tracked articles
+        mod = max(upd.group(1), lastmod.get(loc, '')) if upd else lastmod.get(loc) or (iso.group(1) if iso else today)
         rows.append('  <url><loc>%s</loc><lastmod>%s</lastmod><priority>%s</priority>%s</url>' % (loc, mod, pri, alt))
 
 xml = ('<?xml version="1.0" encoding="UTF-8"?>\n'

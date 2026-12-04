@@ -640,3 +640,6 @@ html.rlp-open{overflow:hidden}
 .notice .k{font-family:var(--disp);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--amber-dk)}
 .prose .notice p{margin:10px 0 14px;font-size:16px}
 .notice a{font-family:var(--disp);font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--amber-dk);text-decoration:none}
+.notice.live{border-color:var(--line2);background:transparent}
+.notice.live .k:before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--amber);margin:0 8px 1px 0;vertical-align:middle}
+.notice.live .checked{white-space:nowrap}
