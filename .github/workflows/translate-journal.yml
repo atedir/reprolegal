@@ -8,7 +8,8 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['blog/*.html']
+    # an English article, or a change to the translator itself: retry whatever is missing
+    paths: ['blog/*.html', 'scripts/translate-posts.mjs', 'scripts/lib/article.mjs']
 
 permissions:
   contents: write

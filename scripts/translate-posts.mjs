@@ -52,7 +52,11 @@ Return exactly this format, nothing before or after, no markdown fences:
 <<<END>>>`;
 
 const TAGS = ['a', 'p', 'h2', 'h3', 'ul', 'ol', 'li', 'blockquote', 'strong', 'em', 'div', 'table', 'tr'];
-const shape = html => TAGS.map(tag => (html.match(new RegExp('<' + tag + '[\\s>]', 'g')) || []).length).join(',');
+// the page's structure must match the original tag for tag; emphasis (strong, em) need not:
+// a translation that italicises two phrases fewer is still a correct page, and rejecting it
+// left a whole language without the article
+const STRUCTURE = TAGS.filter(t => t !== 'strong' && t !== 'em');
+const shape = html => STRUCTURE.map(tag => tag + ':' + (html.match(new RegExp('<' + tag + '[\\s>]', 'g')) || []).length).join(',');
 const hrefs = html => [...html.matchAll(/href="([^"]*)"/g)].map(m => m[1]).join(' ');
 // every tag that was opened is closed again (a dropped </p> breaks the whole page)
 const unbalanced = html => TAGS.filter(tag =>
