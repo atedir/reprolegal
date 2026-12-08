@@ -29,6 +29,7 @@ jobs:
           node-version: 20
 
       - name: Translate missing articles
+        id: translate
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: node scripts/translate-posts.mjs
@@ -79,3 +80,11 @@ jobs:
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+      # Everything else is already published; a translation that failed turns the run red,
+      # so GitHub emails about it instead of the page quietly staying in English
+      - name: Report missing translations
+        if: steps.translate.outputs.failed != '' && steps.translate.outputs.failed != '0'
+        run: |
+          echo "::error title=Translations missing::${{ steps.translate.outputs.failed }} translation(s) failed, see the warnings above. Re-run \"Translate the journal\" to retry them."
+          exit 1

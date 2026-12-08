@@ -84,6 +84,21 @@ async function translate(src, l) {
   throw new Error(lastError);
 }
 
+/** On GitHub Actions: a yellow warning per missing translation on the run page, a table in the
+ *  run summary, and `failed=N` for the workflow, which turns the run red (and GitHub emails)
+ *  once everything else is published. A translation that fails used to pass silently. */
+async function report(done, failures) {
+  if (!process.env.GITHUB_ACTIONS) return;
+  for (const f of failures) console.log(`::warning title=Translation missing: ${f.page}::${f.why.replace(/[\r\n]+/g, ' ')}`);
+  if (process.env.GITHUB_OUTPUT) await fs.appendFile(process.env.GITHUB_OUTPUT, `failed=${failures.length}\n`);
+  if (process.env.GITHUB_STEP_SUMMARY && (done || failures.length)) {
+    let md = `### Journal translations\n\n${done} written, ${failures.length} failed\n`;
+    if (failures.length) md += '\n| Page | Why |\n|---|---|\n' + failures.map(f => `| ${f.page} | ${f.why.replace(/\|/g, '\\|')} |`).join('\n')
+      + '\n\nThese pages stay in English for now; the next run of “Translate the journal” retries them.\n';
+    await fs.appendFile(process.env.GITHUB_STEP_SUMMARY, md);
+  }
+}
+
 async function exists(p) { return fs.access(p).then(() => true, () => false); }
 
 const run = async () => {
@@ -104,6 +119,7 @@ const run = async () => {
   for (const l of LANGS.filter(l => l.dir)) chromes[l.code] = await chrome(l);
 
   let done = 0, failed = 0;
+  const failures = [];
   const work = async ({ slug, l }) => {
     const src = readArticle(await fs.readFile(path.join(ROOT, 'blog', slug + '.html'), 'utf8'));
     if (!src.title || !src.body || !src.iso) throw new Error('could not read the English article');
@@ -126,11 +142,16 @@ const run = async () => {
   await Promise.all(Array.from({ length: PARALLEL }, async () => {
     for (let job; (job = queue.shift());) {
       try { await work(job); }
-      catch (e) { failed++; console.error(`  ✗ ${job.l.dir}/blog/${job.slug}: ${e.message}`); }
+      catch (e) {
+        failed++;
+        failures.push({ page: `${job.l.dir}/blog/${job.slug}`, why: e.message });
+        console.error(`  ✗ ${job.l.dir}/blog/${job.slug}: ${e.message}`);
+      }
     }
   }));
 
   console.log(`\n${done} written, ${failed} failed`);
+  await report(done, failures);
   // a failed article is simply missing in that language and gets retried next run;
   // only a run where nothing worked is an error worth stopping the pipeline for
   if (failed && !done) process.exit(1);
