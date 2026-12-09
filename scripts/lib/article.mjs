@@ -160,7 +160,7 @@ ${ch.drawer}
   <div class="crumbs"><a href="${pre}/">${t(T, 'Home')}</a> · <a href="${pre}/blog">${t(T, 'Journal')}</a> · ${t(T, category)}</div>
   <h1>${title}</h1>
   <p>${lede || description}</p>
-  <div style="margin-top:20px">
+${checked ? `  <div class="daily">${t(T, 'Updated daily')}</div>\n` : ''}  <div style="margin-top:20px">
     <span class="views" id="views">—</span> <span class="views pubdate">· ${human}</span>${mod ? ` <span class="views pubdate updated">· ${t(T, 'Updated')} ${humanDate(mod, code)}</span>` : ''}
   </div>
 </div></div>

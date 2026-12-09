@@ -1,6 +1,6 @@
 name: Keep tracked articles up to date
 
-# Every three days, checks the articles in content/tracked-articles.json for news
+# Every day, checks the articles in content/tracked-articles.json for news
 # (scripts/update-tracked.mjs). Nothing new: only "Last checked" moves. A change:
 # deep research, an edit of the English article and the Ukrainian original, and a
 # legal critic who verifies it independently. Only an approved update is published;
@@ -9,7 +9,7 @@ name: Keep tracked articles up to date
 # does not approve, nothing is published and an issue is opened for a human.
 on:
   schedule:
-    - cron: '0 6 */3 * *'
+    - cron: '0 6 * * *'
   workflow_dispatch:
     inputs:
       slug:

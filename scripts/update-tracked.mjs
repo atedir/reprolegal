@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Keeps the articles listed in content/tracked-articles.json up to date. Run every
- * three days by .github/workflows/update-tracked.yml. For each article:
+ * day by .github/workflows/update-tracked.yml. For each article:
  *
  *   1. watcher      a quick web search: has anything material happened since the last check?
  *                   nothing → only the "Last checked" date moves, in every language

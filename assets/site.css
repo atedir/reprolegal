@@ -648,3 +648,5 @@ html.rlp-open{overflow:hidden}
 .notice.live{border-color:var(--line2);background:transparent}
 .notice.live .k:before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--amber);margin:0 8px 1px 0;vertical-align:middle}
 .notice.live .checked{white-space:nowrap}
+.pagehead .daily{margin-top:14px;font-family:var(--disp);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--amber-dk)}
+.pagehead .daily:before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--amber);margin:0 8px 1px 0;vertical-align:middle}

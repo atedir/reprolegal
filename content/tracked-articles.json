@@ -1,5 +1,5 @@
 {
-  "_about": "Articles that scripts/update-tracked.mjs re-checks every three days (.github/workflows/update-tracked.yml). topic and watch tell the agents what counts as news; sources are good places to start looking. The articles' own text, in blog/ and ua/blog/, is the record of what we have already published.",
+  "_about": "Articles that scripts/update-tracked.mjs re-checks every day (.github/workflows/update-tracked.yml). topic and watch tell the agents what counts as news; sources are good places to start looking. The articles' own text, in blog/ and ua/blog/, is the record of what we have already published.",
   "articles": [
     {
       "slug": "colombia-moves-to-ban-surrogacy-what-changed-and-what-to-do",
