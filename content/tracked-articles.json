@@ -56,6 +56,25 @@
         "rada.gov.ua committee sites",
         "Ukrainian press: Ukrainska Pravda, Focus, RISU, Yurydychna Gazeta, Interfax-Ukraine"
       ]
+    },
+    {
+      "slug": "georgia-is-banning-surrogacy-5-steps-for-the-next-30-days",
+      "localized": true,
+      "topic": "A practical 30-day guide for families with programmes in Georgia, after the announced total ban on surrogacy (announced 22 November 2026; bill package amending the Law on Health Care and the Criminal Code submitted to Parliament on 7 December 2026, expedited procedure). Each language version also covers its readers' home-country law: Germany, Austria and Switzerland (de), Spain (es), Italy (it), France (fr), Ukraine (uk).",
+      "watch": [
+        "The Georgian bill: readings, adoption, the president's signature, publication in matsne.gov.ge and the date of entry into force.",
+        "The final text of the transition rules: embryo transfers until 1 June 2027 under surrogacy agreements notarised before entry into force; registration of births with the intended parents until 1 April 2028; whether stored embryos may be exported.",
+        "Sanctions in the final text, and whether intended parents can be liable.",
+        "Whether IVF or embryo storage in Georgia is restricted to citizens.",
+        "The alternatives in the comparison table: Ukraine bills 16258/16259 and 15507, Colombia's ban bill, Kenya's ART Bill, Mexico City case law, Kazakhstan, Armenia, Albania.",
+        "Home-country law in the language versions: Germany's AfD bill Drucksache 21/9073; the Italian Corte di cassazione Sezioni Unite decision on ordinanza 5656/2026; France's Cour de cassation case law after the Assemblée plénière rulings of 3 July 2026; Spain's DGSJFP instruction of 28 April 2025; Ukraine's consular registration rules."
+      ],
+      "sources": [
+        "parliament.ge (bills and agenda)",
+        "matsne.gov.ge (official legal gazette)",
+        "Interpressnews, Georgia Today, OC Media, JAMnews, Civil.ge",
+        "bundestag.de, cortedicassazione.it, courdecassation.fr, boe.es, itd.rada.gov.ua"
+      ]
     }
   ]
 }

@@ -4,7 +4,8 @@ name: Keep tracked articles up to date
 # (scripts/update-tracked.mjs). Nothing new: only "Last checked" moves. A change:
 # deep research, an edit of the English article and the Ukrainian original, and a
 # legal critic who verifies it independently. Only an approved update is published;
-# the other languages are then re-translated from the new English text. If the critic
+# the other languages are then re-translated from the new English text (an article
+# marked "localized" has every language edited instead). If the critic
 # does not approve, nothing is published and an issue is opened for a human.
 on:
   schedule:
@@ -55,12 +56,12 @@ jobs:
           [ "${{ inputs.force }}" = "true" ] && args="$args --force"
           node scripts/update-tracked.mjs $args
 
-      - name: Re-translate updated articles (the Ukrainian original is edited, not translated)
-        if: steps.update.outputs.updated != ''
+      - name: Re-translate updated articles (the Ukrainian original, and every version of a localized article, is edited, not translated)
+        if: steps.update.outputs.translate != ''
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: |
-          for slug in ${{ steps.update.outputs.updated }}; do
+          for slug in ${{ steps.update.outputs.translate }}; do
             node scripts/translate-posts.mjs --only=$slug --langs=de,fr,es,it
           done
 
