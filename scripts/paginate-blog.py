@@ -46,7 +46,7 @@ def card(a, pre, T):
             '        <span class="views" data-views="%s" style="margin-top:10px"></span>\n'
             '      </a>') % (href, ' hreflang="en"' if english else '', category, a['minutes'], tr(T, 'min'),
                              a['date'],
-                             '        <span class="daily">%s</span>\n' % tr(T, 'Updated daily') if a['tracked'] else '', a['title'], a['description'], tr(T, 'Read'), href)
+                             '        <span class="daily">%s</span>\n' % tr(T, 'Updated daily') if a['tracked'] else '        <span class="daily-slot"></span>\n', a['title'], a['description'], tr(T, 'Read'), href)
 
 def build(code, folder):
     T = i18n(code)
