@@ -29,6 +29,7 @@ def articles(folder):
             'minutes': meta(s, r'<meta name="read-minutes" content="(\d+)"'),
             'date': meta(s, r'<span class="views pubdate">·\s*([^<]+)</span>'),
             'iso': meta(s, r'article:published_time" content="([^"]+)"'),
+            'tracked': 'name="tracked-checked"' in s,
         })
     return sorted(out, key=lambda a: a['iso'], reverse=True)
 
@@ -38,12 +39,14 @@ def card(a, pre, T):
     category = tr(T, a['category']) if english else a['category']
     return ('      <a class="post reveal" href="%s"%s>\n'
             '        <div class="m">%s · %s %s · %s</div>\n'
+            '%s'
             '        <h3>%s</h3>\n'
             '        <p>%s</p>\n'
             '        <span class="go">%s</span>\n'
             '        <span class="views" data-views="%s" style="margin-top:10px"></span>\n'
             '      </a>') % (href, ' hreflang="en"' if english else '', category, a['minutes'], tr(T, 'min'),
-                             a['date'], a['title'], a['description'], tr(T, 'Read'), href)
+                             a['date'],
+                             '        <span class="daily">%s</span>\n' % tr(T, 'Updated daily') if a['tracked'] else '', a['title'], a['description'], tr(T, 'Read'), href)
 
 def build(code, folder):
     T = i18n(code)
