@@ -75,6 +75,41 @@
         "Interpressnews, Georgia Today, OC Media, JAMnews, Civil.ge",
         "bundestag.de, cortedicassazione.it, courdecassation.fr, boe.es, itd.rada.gov.ua"
       ]
+    },
+    {
+      "slug": "moving-from-georgia-or-colombia-to-the-czech-republic-pros-and-cons",
+      "localized": true,
+      "topic": "Whether families leaving Georgia (surrogacy banned since 10 December 2026) or Colombia (ban bill 215/2026 Cámara pending) can move to the Czech Republic: Czech Civil Code rules on motherhood, paternity and adoption (Act No. 89/2012 Coll.), Act No. 373/2011 Coll., the government Criminal Code amendment (parliamentary print No. 111), importing embryos into the EU (Directive 2015/566), and recognition at home (France, Spain, Italy, Germany, Ukraine).",
+      "watch": [
+        "Czech parliamentary print No. 111 (Criminal Code amendment): readings, amendments touching surrogacy, and any separate Czech surrogacy bill or Ministry of Justice position.",
+        "Czech case law or official guidance on surrogacy, parentage of children born to surrogates, or adoption by the second intended parent.",
+        "Georgia's transition rules after Law No. 1984/1 and No. 1984/5 (export of embryos before 1 June 2027) and practice of Georgian clinics on exporting embryos.",
+        "Colombia's bill 215/2026 Cámara in the 2027 sessions.",
+        "Home-country recognition: French Cour de cassation case law after 3 July 2026, Spain's DGSJFP instruction of 28 April 2025 and Tribunal Supremo rulings, Italy's Law 169/2024."
+      ],
+      "sources": [
+        "psp.cz (parliamentary prints)",
+        "justice.cz, zakonyprolidi.cz",
+        "Czech press: iROZHLAS, Seznam Zprávy, Novinky.cz, Parlamentní listy",
+        "matsne.gov.ge, camara.gov.co, eur-lex.europa.eu, courdecassation.fr, boe.es"
+      ]
+    },
+    {
+      "slug": "surrogacy-in-mexico-2026-what-the-supreme-court-changed",
+      "localized": true,
+      "topic": "Surrogacy in Mexico after the Supreme Court's 2026 decisions: jurisprudence P./J. 181/2026 (Mexico City court route), Amparo en Revisión 104/2026, Contradicción de criterios 229/2025 (1 December 2026, provisional birth certificates), earlier rulings (AI 16/2016, AR 553/2018, AR 86/2024), the absence of a federal law and federal ban proposals.",
+      "watch": [
+        "Publication of the engrose and any jurisprudence from Contradicción de criterios 229/2025, and how civil registries apply it.",
+        "New SCJN decisions or jurisprudence on surrogacy, parentage, registration or passports for children born through surrogacy.",
+        "Federal bills to ban or regulate surrogacy (including the proposal to treat it as human trafficking) and President Sheinbaum's position.",
+        "State laws: new regulation or bans in Mexico City, Tabasco, Sinaloa, Querétaro, Coahuila, San Luis Potosí, Quintana Roo and others.",
+        "SRE practice on Mexican passports for children born through surrogacy, and the Nationality Law."
+      ],
+      "sources": [
+        "scjn.gob.mx and sjfsemanal.scjn.gob.mx",
+        "Diario Oficial de la Federación, gaceta.diputados.gob.mx, senado.gob.mx",
+        "Mexican press: Proceso, Infobae México, El Universal, Milenio, Animal Político"
+      ]
     }
   ]
 }

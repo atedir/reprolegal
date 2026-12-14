@@ -3,7 +3,8 @@
    same category first, then headline words in common, then recency as tie-breaker.
    The choice is made once, on the English articles, and every translation gets the
    same siblings in its own language, linked within that language.
-   Idempotent — rewrites the block instead of stacking copies.
+   Idempotent — rewrites the block instead of stacking copies. An article whose author
+   picked its own list (<h2 id="further-reading">) keeps it.
        python3 scripts/link-articles.py
 """
 import glob, os, re
@@ -53,6 +54,8 @@ for a in arts:
             title = re.search(r'<title>(.*?)\s*\|', open(bf, encoding='utf-8').read(), re.S).group(1).strip()
             items.append('  <li><a href="%s/blog/%s">%s</a></li>' % (pre, b['slug'], title))
         s = open(f, encoding='utf-8').read()
+        if '<h2 id="further-reading">' in s:   # the author chose this article's further reading
+            continue
         s = re.sub(r'\n?<h2>%s</h2>\s*<ul>.*?</ul>\n?' % re.escape(heading), '\n', s, flags=re.S)
         if items:
             block = '<h2>%s</h2>\n<ul>\n' % heading + '\n'.join(items) + '\n</ul>\n'
