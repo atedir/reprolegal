@@ -578,6 +578,8 @@
     }, true);
     // the home page form lands on /thank-you once Formspree has it
     if (/^\/((ua|de|fr|es|it)\/)?thank-you(\.html)?\/?$/.test(location.pathname)) rlTrack('form_sent');
+    // every page view, for traffic and geography by channel (same record, no cookie, no identifier)
+    rlTrack('page_view');
 
     window.rlAttribution = function () {
       var campaign = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content']

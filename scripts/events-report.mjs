@@ -18,6 +18,7 @@ const LABEL = {
   form_sent: 'Form sent (thank-you page)', popup_lead: 'Popup lead (country guide)',
   form_submit: 'Form submit pressed', click_whatsapp: 'WhatsApp click', click_call: 'Booking click (Cal.com)',
   click_email: 'Email click', click_phone: 'Phone click', contact_open: 'Contact dock opened', popup_view: 'Popup shown',
+  page_view: 'Page view',
 };
 const LEADS = new Set(['form_sent', 'popup_lead', 'click_whatsapp', 'click_call', 'click_email', 'click_phone']);
 
