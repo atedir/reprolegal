@@ -73,8 +73,8 @@ jobs:
           else
             git commit -m "content: new article"
             # main may have moved while this ran (another push, another workflow): replay on top
-            git pull --rebase origin main
-            git push
+            # another push can land between the rebase and the push ("cannot lock ref"): rebase again and retry
+            for i in 1 2 3 4 5; do git pull --rebase origin main && git push && break; [ $i = 5 ] && exit 1; sleep $((i * 5)); done
             echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
 
