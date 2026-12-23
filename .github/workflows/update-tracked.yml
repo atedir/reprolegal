@@ -1,15 +1,17 @@
 name: Keep tracked articles up to date
 
-# Every day, checks the articles in content/tracked-articles.json for news
+# Twice a week (Monday and Thursday), checks the articles in content/tracked-articles.json for news
 # (scripts/update-tracked.mjs). Nothing new: only "Last checked" moves. A change:
 # deep research, an edit of the English article and the Ukrainian original, and a
 # legal critic who verifies it independently. Only an approved update is published;
 # the other languages are then re-translated from the new English text (an article
 # marked "localized" has every language edited instead). If the critic
 # does not approve, nothing is published and an issue is opened for a human.
+# Spending is capped per run (TRACKED_BUDGET, dollars); unfinished work is kept in
+# content/tracked-state.json and the next run carries on from it.
 on:
   schedule:
-    - cron: '0 6 * * *'
+    - cron: '0 6 * * 1,4'
   workflow_dispatch:
     inputs:
       slug:
@@ -49,6 +51,7 @@ jobs:
         id: update
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          TRACKED_BUDGET: '2'
           UPDATE_DRY: ${{ inputs.dry && '1' || '' }}
         run: |
           args=""
@@ -85,6 +88,7 @@ jobs:
           git config user.name  "reprolegal-bot"
           git config user.email "bot@reprolegal.com"
           git add blog blog.html sitemap.xml countries ua de fr es it
+          [ -f content/tracked-state.json ] && git add content/tracked-state.json
           if git diff --staged --quiet; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
           else
@@ -112,3 +116,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh issue create --title "Tracked article needs review ($(date -u +%F))" --body-file .update/report.md
+
+      # last, so everything finished is saved first; a red run makes GitHub send an email
+      - name: Report an empty API balance
+        if: steps.update.outputs.credit == 'empty'
+        run: |
+          echo "::error title=Anthropic API balance is empty::Tracked articles were not checked. Top up at platform.claude.com; the next run carries on from the saved work."
+          exit 1

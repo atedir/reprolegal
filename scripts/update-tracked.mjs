@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * Keeps the articles listed in content/tracked-articles.json up to date. Run every
- * day by .github/workflows/update-tracked.yml. For each article:
+ * Keeps the articles listed in content/tracked-articles.json up to date. Run twice a
+ * week by .github/workflows/update-tracked.yml. For each article:
  *
  *   1. watcher      a quick web search: has anything material happened since the last check?
  *                   nothing → only the "Last checked" date moves, in every language
@@ -13,6 +13,13 @@
  *                   publishes only if it approves. One more round with its objections; if it still
  *                   says no, nothing is published and the workflow opens an issue for a human
  *
+ * Costs are capped. The watcher runs on a cheap model; only one article per run goes on to
+ * research and editing, the others wait in the queue; no new step starts once the run has
+ * spent BUDGET dollars; an empty API balance stops the run at once. Whatever has been paid
+ * for (the watcher's findings, the research brief, the critic's objections) is kept in
+ * content/tracked-state.json, so the next run carries on from there. An update the critic
+ * rejects, or that fails to finish MAX_ATTEMPTS times, is put on hold for HOLD_DAYS.
+ *
  * The other four languages are then re-translated from the new English text by
  * translate-posts.mjs (the workflow does that, with --langs=de,fr,es,it).
  *
@@ -23,17 +30,36 @@
  *
  *   node scripts/update-tracked.mjs                     every tracked article
  *   node scripts/update-tracked.mjs --slug=<slug>       one article
- *   node scripts/update-tracked.mjs --force             skip the watcher, research anyway (for testing)
+ *   node scripts/update-tracked.mjs --force             skip the watcher and the saved state, research anyway
  *   UPDATE_DRY=1 node scripts/update-tracked.mjs        no API calls: only moves the "Last checked" dates
+ *   TRACKED_BUDGET=3 node scripts/update-tracked.mjs    another spending limit, in dollars
  * Requires: ANTHROPIC_API_KEY (unless UPDATE_DRY), and `npm install @anthropic-ai/sdk`.
  * Writes .update/report.md and, on GitHub, the outputs `updated` (slugs), `translate` (the updated
- * slugs whose other languages are re-translated: all but the localized ones) and `review` (true/false).
+ * slugs whose other languages are re-translated: all but the localized ones), `review` (true/false)
+ * and `credit` (`empty` when the API balance ran out).
  */
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { ROOT, LANGS, lang, inDir, strings, chrome, articleHtml, readArticle, localiseLinks, esc, humanDate } from './lib/article.mjs';
 
-const MODEL = 'claude-opus-5-5';
+const MODELS = {
+  watcher: 'claude-haiku-5-5',
+  researcher: 'claude-sonnet-5-6',
+  editor: 'claude-sonnet-5-6',
+  critic: 'claude-opus-5-5',         // the last check before a legal text goes live: not the place to save
+};
+// dollars per million tokens; over: Haiku's higher rate for prompts above 100K tokens
+const PRICES = {
+  'claude-haiku-5-5': { in: 0.10, out: 0.50, read: 0.01, over: { at: 100_000, times: 5 } },
+  'claude-sonnet-5-6': { in: 2, out: 10, read: 0.10 },
+  'claude-opus-5-5': { in: 4, out: 20, read: 0.20 },
+};
+const SEARCH_PRICE = 0.01;           // per web search; fetches cost only their tokens
+const BUDGET = Number(process.env.TRACKED_BUDGET) || 2;   // dollars per run
+const MAX_ATTEMPTS = 3;
+const HOLD_DAYS = 14;
+const FRESH_DAYS = 14;               // older saved findings are thrown away and looked up again
+const STATE_FILE = 'content/tracked-state.json';
 const DRY = !!process.env.UPDATE_DRY;
 const FORCE = process.argv.includes('--force');
 const ONLY = (process.argv.find(a => a.startsWith('--slug=')) || '').slice(7);
@@ -41,7 +67,20 @@ const TODAY = new Date().toISOString().slice(0, 10);
 const NOW = new Date().toISOString();
 
 const WEB_SEARCH = n => ({ type: 'web_search_20260209', name: 'web_search', max_uses: n });
-const WEB_FETCH = n => ({ type: 'web_fetch_20260209', name: 'web_fetch', max_uses: n });
+const WEB_FETCH = n => ({ type: 'web_fetch_20260209', name: 'web_fetch', max_uses: n, max_content_tokens: 12000 });
+
+let spent = 0;
+class BudgetError extends Error {}
+class CreditError extends Error {}
+
+/** Dollars one response cost, from its usage. */
+function cost(model, u) {
+  const p = PRICES[model];
+  const input = u.input_tokens || 0, write = u.cache_creation_input_tokens || 0, read = u.cache_read_input_tokens || 0;
+  const k = p.over && input + write + read > p.over.at ? p.over.times : 1;
+  return k * (input * p.in + write * p.in * 1.25 + read * p.read + (u.output_tokens || 0) * p.out) / 1e6
+    + (u.server_tool_use?.web_search_requests || 0) * SEARCH_PRICE;
+}
 
 let client;
 async function api() {
@@ -57,32 +96,46 @@ async function api() {
  * pauses (pause_turn) the turn is sent back as it is and the server carries on.
  * Returns all the text the model wrote.
  */
-async function ask({ role, system, user, tools = [], effort = 'high', maxTokens = 64000 }) {
+async function ask({ role, agent, system, user, tools = [], effort = 'high', maxTokens = 32000 }) {
   const c = await api();
+  const model = MODELS[agent];
   const messages = [{ role: 'user', content: user }];
   const text = [];
-  for (let resume = 0; resume < 8; resume++) {
-    const msg = await c.beta.messages.stream({
-      model: MODEL,
+  for (let resume = 0; resume < 4; resume++) {
+    if (spent >= BUDGET) throw new BudgetError(`stopped before the ${role}: $${spent.toFixed(2)} of the $${BUDGET} limit is spent`);
+    // Haiku has no server-side fallback models
+    const fallback = agent === 'watcher' ? {} : { betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default' };
+    const stream = c.beta.messages.stream({
+      model,
       max_tokens: maxTokens,
-      betas: ['server-side-fallback-2026-07-01'],
-      fallbacks: 'default',           // if a safety classifier declines, the API retries on a fallback model
+      ...fallback,                    // if a safety classifier declines, the API retries on a fallback model
+      cache_control: { type: 'ephemeral' },   // each web call re-reads everything before it: from the cache, not at full price
       thinking: { type: 'adaptive' },
       output_config: { effort },
       system,
-      tools,
+      ...(tools.length ? { tools } : {}),
       messages,
-    }).finalMessage();
+    });
+    let msg;
+    try { msg = await stream.finalMessage(); }
+    catch (e) {
+      const partial = stream.currentMessage?.usage;   // a call that broke off is still billed
+      if (partial) { spent += cost(model, partial); console.log(`    ${role}: broke off, at least $${cost(model, partial).toFixed(3)}`); }
+      if (/credit balance is too low/i.test(e.message)) throw new CreditError('the Anthropic API balance is empty');
+      throw e;
+    }
+    const usd = cost(model, msg.usage);
+    spent += usd;
     text.push(...msg.content.filter(b => b.type === 'text').map(b => b.text));
-    const searches = msg.content.filter(b => b.type === 'server_tool_use').length;
-    console.log(`    ${role}: ${msg.stop_reason}, ${msg.usage.output_tokens} tokens out${searches ? `, ${searches} web calls` : ''}`);
+    const u = msg.usage;
+    console.log(`    ${role}: ${msg.stop_reason}, $${usd.toFixed(3)} (${model}; in ${u.input_tokens || 0}, cache write ${u.cache_creation_input_tokens || 0}, cache read ${u.cache_read_input_tokens || 0}, out ${u.output_tokens || 0}, searches ${u.server_tool_use?.web_search_requests || 0}); run total $${spent.toFixed(2)}`);
     if (msg.stop_reason === 'pause_turn') { messages.push({ role: 'assistant', content: msg.content }); continue; }
     if (msg.stop_reason === 'refusal') throw new Error(`${role}: request declined`);
     if (msg.stop_reason === 'max_tokens') throw new Error(`${role}: output hit max_tokens`);
     // with web search the answer arrives in many text blocks (one per citation): glue them back as written
     return text.join('');
   }
-  throw new Error(`${role}: did not finish after 8 resumes`);
+  throw new Error(`${role}: did not finish after 4 rounds`);
 }
 
 /** The last <<<NAME>>> ... <<<next>>> section of a reply. */
@@ -259,6 +312,23 @@ async function writeArticle({ l, slug, src, title, description, lede, body, cate
   await fs.writeFile(inDir(l, `blog/${slug}.html`), html);
 }
 
+// ---- what earlier runs have already paid for -----------------------------------
+
+let state = {};
+const daysSince = iso => (Date.parse(TODAY) - Date.parse(iso)) / 864e5;
+async function loadState() {
+  const f = path.join(ROOT, STATE_FILE);
+  if (await exists(f)) state = JSON.parse(await fs.readFile(f, 'utf8'));
+  for (const [slug, s] of Object.entries(state))
+    if (daysSince(s.date) >= (s.hold ? HOLD_DAYS : FRESH_DAYS)) delete state[slug];
+}
+/** Saves one article's progress at once, so a run that breaks off later loses nothing. null: done with it. */
+async function remember(slug, value) {
+  if (value) state[slug] = value; else delete state[slug];
+  await fs.writeFile(path.join(ROOT, STATE_FILE), JSON.stringify(state, null, 2) + '\n');
+}
+let slotUsed = false;                // one article per run goes past the watcher
+
 // ---- one article --------------------------------------------------------------
 
 async function updateOne(cfg, report) {
@@ -284,30 +354,53 @@ async function updateOne(cfg, report) {
     return { updated: false };
   }
 
-  // 1. watcher
-  let watch = { material_change: true, summary: '(forced: watcher skipped)', findings: [] };
-  if (!FORCE) {
-    watch = json(await ask({
-      role: 'watcher', system: WATCH_SYSTEM, effort: 'medium', maxTokens: 16000, tools: [WEB_SEARCH(10)],
-      user: `${subject}\n\nLast checked: ${since}. Look for anything after that date.\n\nThe article as published:\n\n# ${E.title}\n\n${plain(E.body)}`,
-    }), 'watcher');
-  }
-  if (!watch.material_change) {
-    const n = await touchChecked(slug);
-    report.push(`### ${slug}\nNo material change since ${since}. "Last checked" moved to ${TODAY} in ${n} language(s).\n\n${watch.summary || ''}`);
+  let saved = FORCE ? null : state[slug];
+  if (saved?.hold) {
+    report.push(`### ${slug}\nOn hold since ${saved.date}: ${saved.hold}. Checked again after ${HOLD_DAYS} days, or sooner by running the workflow with this slug and "force".`);
     return { updated: false };
   }
-  console.log(`  watcher: ${watch.summary}`);
 
-  // 2. deep research
-  const researchRaw = await ask({
-    role: 'researcher', system: RESEARCH_SYSTEM, effort: 'high', tools: [WEB_SEARCH(25), WEB_FETCH(15)],
-    user: `${subject}\n\nThe watcher reports:\n${watch.summary}\n${(watch.findings || []).map(f => `- ${f.date}: ${f.what} (${f.url})`).join('\n')}\n\nThe article as published (last checked ${since}):\n\n# ${E.title}\n\n${plain(E.body)}`,
-  });
-  const brief = section(researchRaw, 'BRIEF') || researchRaw;
-  const research = json(researchRaw, 'researcher');
+  // 1. watcher
+  let watch = saved?.watch || { material_change: true, summary: '(forced: watcher skipped)', findings: [] };
+  if (!FORCE && !saved) {
+    watch = json(await ask({
+      role: 'watcher', agent: 'watcher', system: WATCH_SYSTEM, effort: 'medium', maxTokens: 16000, tools: [WEB_SEARCH(5)],
+      user: `${subject}\n\nLast checked: ${since}. Look for anything after that date.\n\nThe article as published:\n\n# ${E.title}\n\n${plain(E.body)}`,
+    }), 'watcher');
+    if (!watch.material_change) {
+      const n = await touchChecked(slug);
+      report.push(`### ${slug}\nNo material change since ${since}. "Last checked" moved to ${TODAY} in ${n} language(s).\n\n${watch.summary || ''}`);
+      return { updated: false };
+    }
+  }
+  console.log(`  watcher${saved ? ` (saved ${saved.date})` : ''}: ${watch.summary}`);
+  if (!saved) { saved = { date: TODAY, watch, attempts: 0 }; await remember(slug, saved); }
+  if (slotUsed) {
+    report.push(`### ${slug}\nPossible news, queued for the next run (one article is researched per run).\n\n${watch.summary}`);
+    return { updated: false };
+  }
+  slotUsed = true;
+  if (saved.attempts >= MAX_ATTEMPTS) {
+    await remember(slug, { date: TODAY, hold: `the update did not finish in ${MAX_ATTEMPTS} runs` });
+    report.push(`### ${slug}: NEEDS REVIEW, NOT PUBLISHED\nThe update did not finish in ${MAX_ATTEMPTS} runs, so it is on hold for ${HOLD_DAYS} days.\n\n${watch.summary}`);
+    return { updated: false, review: true };
+  }
+  saved.attempts++;
+  await remember(slug, saved);
+
+  // 2. deep research, unless an earlier run has already paid for it
+  if (!saved.research) {
+    const researchRaw = await ask({
+      role: 'researcher', agent: 'researcher', system: RESEARCH_SYSTEM, effort: 'medium', tools: [WEB_SEARCH(8), WEB_FETCH(5)],
+      user: `${subject}\n\nYou have at most 8 searches and 5 page fetches: spend them on the primary sources first.\n\nThe watcher reports:\n${watch.summary}\n${(watch.findings || []).map(f => `- ${f.date}: ${f.what} (${f.url})`).join('\n')}\n\nThe article as published (last checked ${since}):\n\n# ${E.title}\n\n${plain(E.body)}`,
+    });
+    saved.research = { ...json(researchRaw, 'researcher'), brief: section(researchRaw, 'BRIEF') || researchRaw };
+    await remember(slug, saved);
+  }
+  const { brief, ...research } = saved.research;
   if (!research.confirmed) {
     const n = await touchChecked(slug);
+    await remember(slug, null);
     report.push(`### ${slug}\nThe watcher flagged news, but deep research could not confirm a material change. Nothing published; "Last checked" moved to ${TODAY} in ${n} language(s).\n\n**Watcher:** ${watch.summary}\n\n<details><summary>Research brief</summary>\n\n${brief}\n\n</details>`);
     return { updated: false };
   }
@@ -317,12 +410,12 @@ async function updateOne(cfg, report) {
   const show = (v, a) => `=== ${v.l.name.toUpperCase()} (${v.l.code}) ===\nTITLE: ${a.title}\nDESCRIPTION: ${a.description}\nLEDE: ${a.lede}\nBODY:\n${a.body}`;
   const others = v => versions.filter(w => w !== v).map(w => w.l.name).join(', ');
   const before = versions.map(v => show(v, v.src)).join('\n\n');
-  let drafts, verdict, notes = '';
+  let drafts, verdict, notes = saved.notes || '';   // the critic's objections, if an earlier run stopped after them
   for (let round = 1; round <= 2; round++) {
     // one editor per language version, side by side
     drafts = await Promise.all(versions.map(async v => {
       const raw = await ask({
-        role: `editor ${v.l.code} (round ${round})`, system: EDITOR_SYSTEM, effort: 'high',
+        role: `editor ${v.l.code} (round ${round})`, agent: 'editor', system: EDITOR_SYSTEM, effort: 'medium',
         user: `Today is ${TODAY}. You edit the ${v.l.name} version.${versions.length > 1 ? ` The same update is being made to the ${others(v)} version(s).` : ''}\n\nRESEARCH BRIEF\n${brief}\n\n${notes}THE ${v.l.name.toUpperCase()} VERSION NOW\nTITLE: ${v.src.title}\nDESCRIPTION: ${v.src.description}\nLEDE: ${v.src.lede}\nBODY:\n${v.src.body}`,
       });
       return { v, title: section(raw, 'TITLE'), description: section(raw, 'DESCRIPTION'), lede: section(raw, 'LEDE'),
@@ -340,13 +433,14 @@ async function updateOne(cfg, report) {
       const after = drafts.map(d => show(d.v, d)).join('\n\n');
       const changes = drafts.map(d => `${d.v.l.name}: ${d.change}`).join('\n');
       verdict = json(await ask({
-        role: `legal critic (round ${round})`, system: CRITIC_SYSTEM, effort: 'high', tools: [WEB_SEARCH(15), WEB_FETCH(10)],
+        role: `legal critic (round ${round})`, agent: 'critic', system: CRITIC_SYSTEM, effort: 'medium', tools: [WEB_SEARCH(6), WEB_FETCH(4)],
         user: `Today is ${TODAY}.\n\nRESEARCH BRIEF THE EDITORS USED\n${brief}\n\nEDITORS' NOTES\n${changes}\n\n=== BEFORE ===\n${before}\n\n=== AFTER ===\n${after}`,
       }), 'legal critic');
       console.log(`  critic: ${verdict.approve ? 'approved' : 'rejected'} (${(verdict.blocking || []).length} blocking, ${(verdict.minor || []).length} minor)`);
     }
     if (verdict.approve && !(verdict.blocking || []).length) break;
     notes = `THE LEGAL CRITIC REJECTED THE PREVIOUS DRAFT. Fix every blocking point that concerns your version or all versions; use only facts the critic or the brief confirm:\n${(verdict.blocking || []).map(b => '- ' + b).join('\n')}\n\n`;
+    if (round === 1) { saved.notes = notes; await remember(slug, saved); }
   }
 
   const list = (title, xs) => xs && xs.length ? `**${title}**\n${xs.map(x => '- ' + x).join('\n')}\n\n` : '';
@@ -355,7 +449,8 @@ async function updateOne(cfg, report) {
     + `<details><summary>Research brief</summary>\n\n${brief}\n\n</details>`;
 
   if (!verdict.approve || (verdict.blocking || []).length) {
-    report.push(`### ${slug}: NEEDS REVIEW, NOT PUBLISHED\nThe legal critic did not approve the update after two rounds. The article is unchanged.\n\n${details}`);
+    report.push(`### ${slug}: NEEDS REVIEW, NOT PUBLISHED\nThe legal critic did not approve the update after two rounds. The article is unchanged and on hold for ${HOLD_DAYS} days.\n\n${details}`);
+    await remember(slug, { date: TODAY, hold: 'the legal critic did not approve the update' });
     return { updated: false, review: true };
   }
 
@@ -365,6 +460,7 @@ async function updateOne(cfg, report) {
     await writeArticle({ l: d.v.l, slug, src: d.v.src, category: E.category, minutes,
                          title: d.title, description: d.description, lede: d.lede, body: d.body });
   }
+  await remember(slug, null);
   report.push(`### ${slug}: UPDATED (${drafts.map(d => d.v.l.code).join(', ')})\n${details}`);
   return { updated: true, translate: !cfg.localized };
 }
@@ -375,8 +471,18 @@ const run = async () => {
   const cfg = JSON.parse(await fs.readFile(path.join(ROOT, 'content/tracked-articles.json'), 'utf8'));
   const report = [`## Tracked articles, ${TODAY}${DRY ? ' (dry run)' : ''}`];
   const updated = [], translate = [];
-  let review = false, failed = 0;
-  for (const a of cfg.articles) {
+  let review = false, failed = 0, credit = false;
+  await loadState();
+  // work already begun goes first, then whatever was checked longest ago
+  const rank = async a => {
+    const f = path.join(ROOT, 'blog', `${a.slug}.html`);
+    const checked = await exists(f) ? readArticle(await fs.readFile(f, 'utf8')).checked || '' : '';
+    const s = state[a.slug];
+    return (s?.research ? '0' : s?.watch ? '1' : '2') + checked;
+  };
+  const queue = await Promise.all(cfg.articles.map(async a => ({ a, key: await rank(a) })));
+  queue.sort((x, y) => (x.key < y.key ? -1 : x.key > y.key ? 1 : 0));
+  for (const { a } of queue) {
     if (ONLY && a.slug !== ONLY) continue;
     try {
       const r = await updateOne(a, report);
@@ -384,18 +490,27 @@ const run = async () => {
       if (r.updated && r.translate) translate.push(a.slug);
       if (r.review) review = true;
     } catch (e) {
+      if (e instanceof BudgetError || e instanceof CreditError) {
+        credit = e instanceof CreditError;
+        // an empty balance is not the article's fault: do not count it as an attempt
+        if (credit && state[a.slug]?.attempts) await remember(a.slug, { ...state[a.slug], attempts: state[a.slug].attempts - 1 });
+        console.error(`  stopped at ${a.slug}: ${e.message}`);
+        report.push(`### Stopped at ${a.slug}\n${e.message}. What was finished is saved; the next run carries on from there.`);
+        break;
+      }
       failed++;
       console.error(`  ✗ ${a.slug}: ${e.message}`);
       report.push(`### ${a.slug}: ERROR\n${e.message}\n\nNothing was changed; the next run tries again.`);
     }
   }
+  report.push(`Spent in this run: about $${spent.toFixed(2)} (limit $${BUDGET}).`);
   const md = report.join('\n\n') + '\n';
   await fs.mkdir(path.join(ROOT, '.update'), { recursive: true });
   await fs.writeFile(path.join(ROOT, '.update/report.md'), md);
   if (process.env.GITHUB_STEP_SUMMARY) await fs.appendFile(process.env.GITHUB_STEP_SUMMARY, md);
   if (process.env.GITHUB_OUTPUT)
-    await fs.appendFile(process.env.GITHUB_OUTPUT, `updated=${updated.join(' ')}\ntranslate=${translate.join(' ')}\nreview=${review || failed ? 'true' : 'false'}\n`);
-  console.log(`\n${updated.length} updated${review ? ', some need review' : ''}${failed ? `, ${failed} failed` : ''}`);
+    await fs.appendFile(process.env.GITHUB_OUTPUT, `updated=${updated.join(' ')}\ntranslate=${translate.join(' ')}\nreview=${review || failed ? 'true' : 'false'}\ncredit=${credit ? 'empty' : 'ok'}\n`);
+  console.log(`\n${updated.length} updated${review ? ', some need review' : ''}${failed ? `, ${failed} failed` : ''}, about $${spent.toFixed(2)} spent`);
 };
 
 run().catch(e => { console.error(e); process.exit(1); });
