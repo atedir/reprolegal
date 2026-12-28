@@ -127,28 +127,25 @@ window.rlLoadGTM = function () {
     <div class="sec-head reveal">
       <div class="rule"></div>
       <div class="kicker" style="margin-top:20px">Transparente Preise</div>
-      <h2>Wohin jeder Dollar geht</h2>
-      <p>Wählen Sie ein Programm und fahren Sie über einen Teil des Bogens. Jede Zahl steht vor der Unterschrift im Vertrag, und variable Positionen werden einzeln benannt statt in einer Summe versteckt.</p>
+      <h2>Was ein Leihmutterschaftsprogramm kostet</h2>
+      <p>Das schriftliche Angebot für Ihren Fall nennt vor der Unterschrift jede mögliche Zusatzzahlung (Versicherung, Notar, Übersetzungen, zusätzliche Transfers).</p>
     </div>
-    <div class="explorer reveal">
-      <div class="tabs" role="tablist">
-        <button class="tab on" data-key="fet">Leihmutterschaft + Embryotransfer</button>
-        <button class="tab" data-key="egg">Leihmutterschaft + Eizellspende</button>
-        <button class="tab" data-key="ivf">IVF-Zyklus</button>
-        <button class="tab" data-key="ivfegg">IVF + Eizellspende</button>
-      </div>
-      <div class="exp">
-        <div class="arcwrap" id="chart">
-          <svg viewBox="0 0 520 292" aria-hidden="true"></svg>
-          <div class="arcmid">
-            <div class="lab">Programm insgesamt</div>
-            <div class="tot" id="total">$0</div>
-            <div class="sub" id="subline">typische Spanne</div>
-          </div>
-        </div>
-        <div class="arclegend" id="legend"></div>
-      </div>
-      <div class="exp-foot">Durchschnittswerte zur Planung, kein Angebot. Medizinische Komplikationen, zusätzliche Transferzyklen und rechtliche Schritte in Ihrem Heimatland werden gesondert abgerechnet und immer vorab offengelegt.</div>
+    <div class="prose costs homecosts reveal">
+<table>
+<thead><tr><th>Zielland</th><th>Programmpreis (Richtwert, Dez. 2026)</th><th>Hinweise</th></tr></thead>
+<tbody>
+<tr><td><a href="/de/countries/czechia">Tschechien</a></td><td><strong>58.226 € – 90.000 €</strong></td><td>Hauptprogramm 70.000 €. Die Versicherung von Leihmutter und Kind ist enthalten.</td></tr>
+<tr><td><a href="/de/countries/ukraine">Ukraine</a></td><td><strong>ab 51.450 € bis etwa 65.000 €</strong></td><td>Untere Grenze: eigene Eizellen, Geburt in der Ukraine. Obere Grenze: Eizellspende, Geburt in Prag. Nur verheiratete heterosexuelle Paare.</td></tr>
+<tr><td><a href="/de/countries/albania">Albanien</a></td><td><strong>etwa 67.000 € – 95.000 €</strong></td><td>Etwa 67.000 € mit eigenen Embryonen, Verfahren der Geburtsurkunde inklusive; etwa 71.000 € für IVF mit Eizellspende in Tirana und Geburt in Prag; Garantieprogramme etwa 95.000 €.</td></tr>
+<tr><td><a href="/de/countries/mexico">Mexiko</a></td><td><strong>etwa 60.000 € – 75.000 €</strong></td><td>Untere Grenze mit eigenen Embryonen; obere Grenze mit Eizellspenderin oder im Garantieprogramm. Die Versicherung des Neugeborenen ist nicht enthalten.</td></tr>
+<tr><td><a href="/de/countries/colombia">Kolumbien</a></td><td><strong>47.900 € / 69.500 €</strong></td><td>47.900 € für 1 IVF + 2 Transfers; 69.500 € für das Garantieprogramm. Von einem neuen Programm raten wir derzeit ab: Ein Verbotsentwurf liegt vor.</td></tr>
+<tr><td><a href="/de/countries/armenia">Armenien</a></td><td><strong>ab 75.000 USD (≈ 70.000 €)</strong></td><td>Mit Eizellspenderin.</td></tr>
+<tr><td><a href="/de/countries/abu-dhabi">Abu Dhabi</a></td><td><strong>75.000 – 260.000 USD (≈ 70.000 € – 243.000 €)</strong></td><td>Vier Optionen: 75.000 USD (≈ 70.000 €), 100.000 USD (≈ 93.500 €), 150.000 USD (≈ 140.000 €) und 260.000 USD (≈ 243.000 €). 5 % MwSt., die Versicherung der Leihmutter und die notarielle Beglaubigung kommen hinzu.</td></tr>
+<tr><td><a href="/de/countries/united-states">Vereinigte Staaten</a></td><td><strong>120.000 – 180.000 USD (≈ 112.000 € – 168.000 €)</strong></td><td>Allgemeine Marktspanne, kein ReproLegal-Programm.</td></tr>
+<tr><td><a href="/de/countries/canada">Kanada</a></td><td><strong>95.000 – 130.000 USD (≈ 89.000 € – 121.500 €)</strong></td><td>Die Suche nach einer Leihmutter dauert in der Regel lange.</td></tr>
+</tbody>
+</table>
+<p class="asof">Richtpreise, Dezember 2026. USD-Beträge umgerechnet zum EZB-Kurs vom 24. Dezember 2026. Medizinische Komplikationen, zusätzliche Transferzyklen und rechtliche Schritte in Ihrem Heimatland werden gesondert abgerechnet und immer vorab offengelegt.</p>
     </div>
   </div>
 </section>
@@ -258,7 +255,7 @@ window.rlLoadGTM = function () {
     </div>
     <div class="cgrid reveal">
       <a class="cc" href="/de/countries/ukraine"><span class="cn">Ukraine</span><span class="cr">Osteuropa</span></a>
-      <a class="cc" href="/de/countries/georgia"><span class="cn">Georgien</span><span class="cr">Kaukasus</span><span class="cflag">Verbot angekündigt</span></a>
+      <a class="cc" href="/de/countries/georgia"><span class="cn">Georgien</span><span class="cr">Kaukasus</span><span class="cflag">Verboten</span></a>
       <a class="cc" href="/de/countries/armenia"><span class="cn">Armenien</span><span class="cr">Kaukasus</span></a>
       <a class="cc" href="/de/countries/czechia"><span class="cn">Tschechien</span><span class="cr">Mitteleuropa</span></a>
       <a class="cc" href="/de/countries/albania"><span class="cn">Albanien</span><span class="cr">Südeuropa</span></a>
@@ -369,7 +366,7 @@ window.rlLoadGTM = function () {
   <div class="wrap narrow">
     <div class="sec-head reveal"><div class="rule"></div><div class="kicker" style="margin-top:20px">Fragen</div><h2>Bevor Sie beginnen</h2></div>
     <div class="reveal">
-      <details open><summary>Was kostet ein Programm insgesamt?</summary><div class="a">Das hängt vom Zielland ab, davon, ob Sie bereits Embryonen haben, und davon, ob eine Spenderin nötig ist. Die Grafik oben zeigt die typische Aufteilung; Ihr detailliertes Angebot folgt nach einem kurzen Gespräch über Ihre medizinische und rechtliche Ausgangslage.</div></details>
+      <details open><summary>Was kostet ein Programm insgesamt?</summary><div class="a">Das hängt vom Zielland ab, davon, ob Sie bereits Embryonen haben, und davon, ob eine Spenderin nötig ist. Die Tabelle oben zeigt Richtpreise nach Zielland; Ihr detailliertes Angebot folgt nach einem kurzen Gespräch über Ihre medizinische und rechtliche Ausgangslage.</div></details>
       <details><summary>Wann zahle ich, und wie viel jeweils?</summary><div class="a">In fünf Raten, gebunden an Meilensteine: Vertragsschluss, Zuordnung der Leihmutter, erfolgter Transfer, bestätigter Herzschlag, Geburt und Dokumente. Für eine Phase, die nicht stattgefunden hat, wird nichts gezahlt.</div></details>
       <details><summary>Wie lange dauert der gesamte Weg?</summary><div class="a">In der Regel 14 bis 20 Monate von den ersten Dokumenten bis zum Heimflug, wobei Zuordnung und Reaktion auf die IVF biologische Variablen sind.</div></details>
       <details><summary>Ist der Erfolg garantiert?</summary><div class="a">Nein. Schwangerschaft und Geburt hängen von medizinischen Faktoren ab, die niemand garantieren kann. Vertraglich festgelegt ist, was klinisch und finanziell passiert, wenn ein Zyklus nicht funktioniert.</div></details>
@@ -531,7 +528,5 @@ window.rlLoadGTM = function () {
 </footer>
 
 <script src="/assets/site.js" defer></script>
-<script>window.EXPL_I18N={"line items": "Kostenpositionen", "Surrogate compensation and care": "Vergütung und Betreuung der Leihmutter", "Agency coordination": "Koordination durch die Agentur", "Clinic, transfer, monitoring": "Klinik, Transfer, Monitoring", "Contracts, apostille, registration": "Verträge, Apostille, Registrierung", "Contingency and insurance": "Rücklage und Versicherung", "Donor search, screening and cycle": "Spenderinnensuche, Screening und Zyklus", "Contracts and documents": "Verträge und Dokumente", "Stimulation and monitoring": "Stimulation und Monitoring", "Retrieval and anaesthesia": "Punktion und Anästhesie", "Laboratory, ICSI, culture": "Labor, ICSI, Kultivierung", "Genetic testing": "Genetische Untersuchung", "Donor search and screening": "Spenderinnensuche und Screening", "Coordination and legal": "Koordination und Recht", "Paid to the surrogate": "An die Leihmutter", "Agency fee": "Agenturhonorar", "Medical expenses": "Medizinische Kosten", "Legal expenses": "Rechtskosten", "Billed only if used": "Nur bei Inanspruchnahme", "Laboratory": "Labor", "Optional add-on": "Optional", "Paid to the donor": "An die Spenderin", "Agency and legal": "Agentur und Recht"};</script>
-<script src="/assets/explorer.js" defer></script>
 </body>
 </html>

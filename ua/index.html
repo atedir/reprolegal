@@ -127,28 +127,25 @@ window.rlLoadGTM = function () {
     <div class="sec-head reveal">
       <div class="rule"></div>
       <div class="kicker" style="margin-top:20px">Прозорі ціни</div>
-      <h2>Куди йде кожен долар</h2>
-      <p>Виберіть програму і наведіть на частину дуги. Кожна цифра зафіксована в договорі до підписання, а змінні статті названі окремо, а не сховані в одній сумі.</p>
+      <h2>Скільки коштує програма сурогатного материнства</h2>
+      <p>У письмовій пропозиції для вашої ситуації ще до підписання перелічено всі можливі доплати (страхування, нотаріус, переклади, додаткові перенесення).</p>
     </div>
-    <div class="explorer reveal">
-      <div class="tabs" role="tablist">
-        <button class="tab on" data-key="fet">Сурогатність + перенос ембріонів</button>
-        <button class="tab" data-key="egg">Сурогатність + донорство яйцеклітин</button>
-        <button class="tab" data-key="ivf">Цикл ЕКЗ</button>
-        <button class="tab" data-key="ivfegg">ЕКЗ + донорство яйцеклітин</button>
-      </div>
-      <div class="exp">
-        <div class="arcwrap" id="chart">
-          <svg viewBox="0 0 520 292" aria-hidden="true"></svg>
-          <div class="arcmid">
-            <div class="lab">Програма загалом</div>
-            <div class="tot" id="total">$0</div>
-            <div class="sub" id="subline">типовий діапазон</div>
-          </div>
-        </div>
-        <div class="arclegend" id="legend"></div>
-      </div>
-      <div class="exp-foot">Середні значення для планування, а не кошторис. Медичні ускладнення, додаткові переноси й юридичні кроки у вашій країні оплачуються окремо і завжди повідомляються заздалегідь.</div>
+    <div class="prose costs homecosts reveal">
+<table>
+<thead><tr><th>Країна</th><th>Ціна програми (орієнтовно, грудень 2026)</th><th>Примітки</th></tr></thead>
+<tbody>
+<tr><td><a href="/ua/countries/czechia">Чехія</a></td><td><strong>58 226 € – 90 000 €</strong></td><td>Основна програма — 70 000 €. Страхування сурогатної матері й дитини включене.</td></tr>
+<tr><td><a href="/ua/countries/ukraine">Україна</a></td><td><strong>від 51 450 € до приблизно 65 000 €</strong></td><td>Нижня межа — власні яйцеклітини, пологи в Україні; верхня — донорські яйцеклітини, пологи в Празі. Лише для гетеросексуальних подружжів.</td></tr>
+<tr><td><a href="/ua/countries/albania">Албанія</a></td><td><strong>приблизно 67 000 € – 95 000 €</strong></td><td>Близько 67 000 € з власними ембріонами, оформлення свідоцтва про народження включене; близько 71 000 € за ЕКЗ з донором яйцеклітин у Тирані й пологи в Празі; гарантовані програми — близько 95 000 €.</td></tr>
+<tr><td><a href="/ua/countries/mexico">Мексика</a></td><td><strong>приблизно 60 000 € – 75 000 €</strong></td><td>Нижня межа — з власними ембріонами; верхня — з донором яйцеклітин або в гарантованій програмі. Страхування новонародженого не включене.</td></tr>
+<tr><td><a href="/ua/countries/colombia">Колумбія</a></td><td><strong>47 900 € / 69 500 €</strong></td><td>47 900 € за 1 ЕКЗ + 2 перенесення; 69 500 € за гарантовану програму. Зараз ми не радимо починати нову програму: розглядають законопроєкт про заборону.</td></tr>
+<tr><td><a href="/ua/countries/armenia">Вірменія</a></td><td><strong>від 75 000 USD (≈ 70 000 €)</strong></td><td>З донором яйцеклітин.</td></tr>
+<tr><td><a href="/ua/countries/abu-dhabi">Абу-Дабі</a></td><td><strong>75 000 – 260 000 USD (≈ 70 000 € – 243 000 €)</strong></td><td>Чотири варіанти: 75 000 USD (≈ 70 000 €), 100 000 USD (≈ 93 500 €), 150 000 USD (≈ 140 000 €) і 260 000 USD (≈ 243 000 €). ПДВ 5%, страхування сурогатної матері й нотаріальне засвідчення оплачуються окремо.</td></tr>
+<tr><td><a href="/ua/countries/united-states">США</a></td><td><strong>120 000 – 180 000 USD (≈ 112 000 € – 168 000 €)</strong></td><td>Загальний ринковий діапазон, а не програма ReproLegal.</td></tr>
+<tr><td><a href="/ua/countries/canada">Канада</a></td><td><strong>95 000 – 130 000 USD (≈ 89 000 € – 121 500 €)</strong></td><td>Пошук сурогатної матері зазвичай триває довго.</td></tr>
+</tbody>
+</table>
+<p class="asof">Орієнтовні ціни, грудень 2026 року. Суми в USD перераховано за курсом ЄЦБ від 24 грудня 2026 року. Медичні ускладнення, додаткові переноси й юридичні кроки у вашій країні оплачуються окремо і завжди повідомляються заздалегідь.</p>
     </div>
   </div>
 </section>
@@ -258,7 +255,7 @@ window.rlLoadGTM = function () {
     </div>
     <div class="cgrid reveal">
       <a class="cc" href="/ua/countries/ukraine"><span class="cn">Україна</span><span class="cr">Східна Європа</span></a>
-      <a class="cc" href="/ua/countries/georgia"><span class="cn">Грузія</span><span class="cr">Кавказ</span><span class="cflag">Оголошено заборону</span></a>
+      <a class="cc" href="/ua/countries/georgia"><span class="cn">Грузія</span><span class="cr">Кавказ</span><span class="cflag">Заборонено</span></a>
       <a class="cc" href="/ua/countries/armenia"><span class="cn">Вірменія</span><span class="cr">Кавказ</span></a>
       <a class="cc" href="/ua/countries/czechia"><span class="cn">Чехія</span><span class="cr">Центральна Європа</span></a>
       <a class="cc" href="/ua/countries/albania"><span class="cn">Албанія</span><span class="cr">Південна Європа</span></a>
@@ -369,7 +366,7 @@ window.rlLoadGTM = function () {
   <div class="wrap narrow">
     <div class="sec-head reveal"><div class="rule"></div><div class="kicker" style="margin-top:20px">Питання</div><h2>Перед тим, як почати</h2></div>
     <div class="reveal">
-      <details open><summary>Скільки коштує програма загалом?</summary><div class="a">Залежить від напрямку, від того, чи є у вас ембріони, і чи потрібна донорка. Графік вище показує типовий розподіл; детальний кошторис ви отримаєте після короткого дзвінка про вашу медичну та юридичну відправну точку.</div></details>
+      <details open><summary>Скільки коштує програма загалом?</summary><div class="a">Залежить від напрямку, від того, чи є у вас ембріони, і чи потрібна донорка. Таблиця вище показує орієнтовні ціни за країнами; детальний кошторис ви отримаєте після короткого дзвінка про вашу медичну та юридичну відправну точку.</div></details>
       <details><summary>Коли і скільки платити за раз?</summary><div class="a">П'ятьма траншами, привʼязаними до етапів: підписання, підбір сурогатної матері, виконаний перенос, підтверджене серцебиття, народження і документи. За етап, який не відбувся, не платять.</div></details>
       <details><summary>Скільки триває весь процес?</summary><div class="a">Зазвичай від 14 до 20 місяців від перших документів до повернення додому, з поправкою на те, що підбір і відповідь на ЕКЗ — біологічні змінні.</div></details>
       <details><summary>Чи гарантований результат?</summary><div class="a">Ні. Вагітність і народження залежать від медичних факторів, які ніхто не може гарантувати. У договорі визначено інше: що саме відбувається клінічно й фінансово, якщо цикл не вдався.</div></details>
@@ -531,7 +528,5 @@ window.rlLoadGTM = function () {
 </footer>
 
 <script src="/assets/site.js" defer></script>
-<script>window.EXPL_I18N={"line items": "статей витрат", "Surrogate compensation and care": "Виплати та супровід сурогатної матері", "Agency coordination": "Координація агенції", "Clinic, transfer, monitoring": "Клініка, перенос, моніторинг", "Contracts, apostille, registration": "Договори, апостиль, реєстрація", "Contingency and insurance": "Резерв і страхування", "Donor search, screening and cycle": "Пошук донорки, обстеження і цикл", "Contracts and documents": "Договори та документи", "Stimulation and monitoring": "Стимуляція і моніторинг", "Retrieval and anaesthesia": "Пункція та анестезія", "Laboratory, ICSI, culture": "Лабораторія, ІКСІ, культивування", "Genetic testing": "Генетичне тестування", "Donor search and screening": "Пошук і обстеження донорки", "Coordination and legal": "Координація і юридична частина", "Paid to the surrogate": "Сурогатній матері", "Agency fee": "Гонорар агенції", "Medical expenses": "Медичні витрати", "Legal expenses": "Юридичні витрати", "Billed only if used": "Оплачується лише за потреби", "Laboratory": "Лабораторія", "Optional add-on": "Опційно", "Paid to the donor": "Донорці", "Agency and legal": "Агенція і юридична частина"};</script>
-<script src="/assets/explorer.js" defer></script>
 </body>
 </html>

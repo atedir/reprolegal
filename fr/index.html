@@ -127,28 +127,25 @@ window.rlLoadGTM = function () {
     <div class="sec-head reveal">
       <div class="rule"></div>
       <div class="kicker" style="margin-top:20px">Prix transparents</div>
-      <h2>Où va chaque dollar</h2>
-      <p>Choisissez un programme et survolez une partie de l'arc. Chaque montant est fixé dans votre contrat avant signature, et les postes variables sont indiqués séparément plutôt que noyés dans un total.</p>
+      <h2>Combien coûte un programme de GPA</h2>
+      <p>Le devis écrit établi pour votre situation détaille chaque supplément possible (assurance, notaire, traductions, transferts supplémentaires) avant toute signature.</p>
     </div>
-    <div class="explorer reveal">
-      <div class="tabs" role="tablist">
-        <button class="tab on" data-key="fet">GPA + transfert d'embryons</button>
-        <button class="tab" data-key="egg">GPA + don d'ovocytes</button>
-        <button class="tab" data-key="ivf">Cycle de FIV</button>
-        <button class="tab" data-key="ivfegg">FIV + don d'ovocytes</button>
-      </div>
-      <div class="exp">
-        <div class="arcwrap" id="chart">
-          <svg viewBox="0 0 520 292" aria-hidden="true"></svg>
-          <div class="arcmid">
-            <div class="lab">Programme complet</div>
-            <div class="tot" id="total">$0</div>
-            <div class="sub" id="subline">fourchette habituelle</div>
-          </div>
-        </div>
-        <div class="arclegend" id="legend"></div>
-      </div>
-      <div class="exp-foot">Moyennes indicatives, pas un devis. Les complications médicales, les transferts supplémentaires et les démarches juridiques dans votre pays sont facturés à part et toujours annoncés à l'avance.</div>
+    <div class="prose costs homecosts reveal">
+<table>
+<thead><tr><th>Destination</th><th>Prix du programme (indicatif, déc. 2026)</th><th>Remarques</th></tr></thead>
+<tbody>
+<tr><td><a href="/fr/countries/czechia">Tchéquie</a></td><td><strong>58 226 € – 90 000 €</strong></td><td>Programme principal : 70 000 €. L'assurance de la femme porteuse et du bébé est incluse.</td></tr>
+<tr><td><a href="/fr/countries/ukraine">Ukraine</a></td><td><strong>de 51 450 € à environ 65 000 €</strong></td><td>Bas de la fourchette : vos propres ovocytes, naissance en Ukraine. Haut de la fourchette : don d'ovocytes, naissance à Prague. Couples hétérosexuels mariés uniquement.</td></tr>
+<tr><td><a href="/fr/countries/albania">Albanie</a></td><td><strong>environ 67 000 € – 95 000 €</strong></td><td>Environ 67 000 € avec vos propres embryons, procédure de l'acte de naissance incluse ; environ 71 000 € pour une FIV avec don d'ovocytes à Tirana et naissance à Prague ; programmes garantis environ 95 000 €.</td></tr>
+<tr><td><a href="/fr/countries/mexico">Mexique</a></td><td><strong>environ 60 000 € – 75 000 €</strong></td><td>Bas de la fourchette avec vos propres embryons ; haut de la fourchette avec une donneuse d'ovocytes ou un programme garanti. L'assurance du nouveau-né n'est pas incluse.</td></tr>
+<tr><td><a href="/fr/countries/colombia">Colombie</a></td><td><strong>47 900 € / 69 500 €</strong></td><td>47 900 € pour 1 FIV + 2 transferts ; 69 500 € pour le programme garanti. Nous ne conseillons pas de commencer un nouveau programme actuellement : un projet de loi d'interdiction est en discussion.</td></tr>
+<tr><td><a href="/fr/countries/armenia">Arménie</a></td><td><strong>à partir de 75 000 USD (≈ 70 000 €)</strong></td><td>Avec une donneuse d'ovocytes.</td></tr>
+<tr><td><a href="/fr/countries/abu-dhabi">Abou Dabi</a></td><td><strong>75 000 – 260 000 USD (≈ 70 000 € – 243 000 €)</strong></td><td>Quatre options : 75 000 USD (≈ 70 000 €), 100 000 USD (≈ 93 500 €), 150 000 USD (≈ 140 000 €) et 260 000 USD (≈ 243 000 €). TVA de 5 %, assurance de la femme porteuse et frais de notaire en sus.</td></tr>
+<tr><td><a href="/fr/countries/united-states">États-Unis</a></td><td><strong>120 000 – 180 000 USD (≈ 112 000 € – 168 000 €)</strong></td><td>Fourchette générale du marché, pas un programme ReproLegal.</td></tr>
+<tr><td><a href="/fr/countries/canada">Canada</a></td><td><strong>95 000 – 130 000 USD (≈ 89 000 € – 121 500 €)</strong></td><td>La recherche d'une femme porteuse est généralement longue.</td></tr>
+</tbody>
+</table>
+<p class="asof">Prix indicatifs, décembre 2026. Montants en USD convertis au taux de la BCE du 24 décembre 2026. Les complications médicales, les transferts supplémentaires et les démarches juridiques dans votre pays sont facturés à part et toujours annoncés à l'avance.</p>
     </div>
   </div>
 </section>
@@ -258,7 +255,7 @@ window.rlLoadGTM = function () {
     </div>
     <div class="cgrid reveal">
       <a class="cc" href="/fr/countries/ukraine"><span class="cn">Ukraine</span><span class="cr">Europe de l'Est</span></a>
-      <a class="cc" href="/fr/countries/georgia"><span class="cn">Géorgie</span><span class="cr">Caucase</span><span class="cflag">Interdiction annoncée</span></a>
+      <a class="cc" href="/fr/countries/georgia"><span class="cn">Géorgie</span><span class="cr">Caucase</span><span class="cflag">GPA interdite</span></a>
       <a class="cc" href="/fr/countries/armenia"><span class="cn">Arménie</span><span class="cr">Caucase</span></a>
       <a class="cc" href="/fr/countries/czechia"><span class="cn">Tchéquie</span><span class="cr">Europe centrale</span></a>
       <a class="cc" href="/fr/countries/albania"><span class="cn">Albanie</span><span class="cr">Europe du Sud</span></a>
@@ -369,7 +366,7 @@ window.rlLoadGTM = function () {
   <div class="wrap narrow">
     <div class="sec-head reveal"><div class="rule"></div><div class="kicker" style="margin-top:20px">Questions</div><h2>Avant de commencer</h2></div>
     <div class="reveal">
-      <details open><summary>Combien coûte un programme au total ?</summary><div class="a">Cela dépend de la destination, du fait que vous ayez déjà des embryons et de la nécessité d'une donneuse. Le graphique ci-dessus montre la répartition habituelle ; votre devis détaillé suit un court appel sur votre point de départ médical et juridique.</div></details>
+      <details open><summary>Combien coûte un programme au total ?</summary><div class="a">Cela dépend de la destination, du fait que vous ayez déjà des embryons et de la nécessité d'une donneuse. Le tableau ci-dessus donne des prix indicatifs par destination ; votre devis détaillé suit un court appel sur votre point de départ médical et juridique.</div></details>
       <details><summary>Quand paie-t-on, et combien à chaque fois ?</summary><div class="a">En cinq tranches liées à des étapes : signature, gestatrice attribuée, transfert réalisé, battement cardiaque confirmé, naissance et documents. Rien n'est payé pour une étape qui n'a pas eu lieu.</div></details>
       <details><summary>Combien de temps dure l'ensemble du parcours ?</summary><div class="a">En général 14 à 20 mois entre les premiers documents et le retour, sachant que l'attribution et la réponse à la FIV sont des variables biologiques.</div></details>
       <details><summary>Le résultat est-il garanti ?</summary><div class="a">Non. La grossesse et la naissance dépendent de facteurs médicaux que personne ne peut garantir. Ce qui est défini au contrat, c'est ce qui se passe, sur le plan clinique et financier, si un cycle ne fonctionne pas.</div></details>
@@ -531,7 +528,5 @@ window.rlLoadGTM = function () {
 </footer>
 
 <script src="/assets/site.js" defer></script>
-<script>window.EXPL_I18N={"line items": "postes de coût", "Surrogate compensation and care": "Indemnisation et suivi de la gestatrice", "Agency coordination": "Coordination de l'agence", "Clinic, transfer, monitoring": "Clinique, transfert, suivi", "Contracts, apostille, registration": "Contrats, apostille, enregistrement", "Contingency and insurance": "Imprévus et assurance", "Donor search, screening and cycle": "Recherche de donneuse, bilan et cycle", "Contracts and documents": "Contrats et documents", "Stimulation and monitoring": "Stimulation et monitorage", "Retrieval and anaesthesia": "Ponction et anesthésie", "Laboratory, ICSI, culture": "Laboratoire, ICSI, culture", "Genetic testing": "Test génétique", "Donor search and screening": "Recherche et bilan de la donneuse", "Coordination and legal": "Coordination et juridique", "Paid to the surrogate": "Versé à la gestatrice", "Agency fee": "Honoraires de l'agence", "Medical expenses": "Frais médicaux", "Legal expenses": "Frais juridiques", "Billed only if used": "Facturé uniquement si utilisé", "Laboratory": "Laboratoire", "Optional add-on": "Option", "Paid to the donor": "Versé à la donneuse", "Agency and legal": "Agence et juridique"};</script>
-<script src="/assets/explorer.js" defer></script>
 </body>
 </html>

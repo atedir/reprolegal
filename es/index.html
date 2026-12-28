@@ -127,28 +127,25 @@ window.rlLoadGTM = function () {
     <div class="sec-head reveal">
       <div class="rule"></div>
       <div class="kicker" style="margin-top:20px">Precios transparentes</div>
-      <h2>A dónde va cada dólar</h2>
-      <p>Elijan un programa y pasen el cursor por cualquier parte del arco. Cada cifra queda fijada en el contrato antes de firmar, y las partidas variables se indican por separado en lugar de esconderse en un total.</p>
+      <h2>Cuánto cuesta un programa de gestación subrogada</h2>
+      <p>El presupuesto escrito para su caso detalla, antes de firmar, cada posible coste adicional (seguro, notaría, traducciones, transferencias adicionales).</p>
     </div>
-    <div class="explorer reveal">
-      <div class="tabs" role="tablist">
-        <button class="tab on" data-key="fet">Subrogación + transferencia de embriones</button>
-        <button class="tab" data-key="egg">Subrogación + donación de óvulos</button>
-        <button class="tab" data-key="ivf">Ciclo de FIV</button>
-        <button class="tab" data-key="ivfegg">FIV + donación de óvulos</button>
-      </div>
-      <div class="exp">
-        <div class="arcwrap" id="chart">
-          <svg viewBox="0 0 520 292" aria-hidden="true"></svg>
-          <div class="arcmid">
-            <div class="lab">Programa completo</div>
-            <div class="tot" id="total">$0</div>
-            <div class="sub" id="subline">rango habitual</div>
-          </div>
-        </div>
-        <div class="arclegend" id="legend"></div>
-      </div>
-      <div class="exp-foot">Promedios para planificar, no un presupuesto. Las complicaciones médicas, las transferencias adicionales y los trámites legales en su país se facturan aparte y siempre se comunican por adelantado.</div>
+    <div class="prose costs homecosts reveal">
+<table>
+<thead><tr><th>Destino</th><th>Precio del programa (orientativo, dic. 2026)</th><th>Notas</th></tr></thead>
+<tbody>
+<tr><td><a href="/es/countries/czechia">República Checa</a></td><td><strong>58.226 € – 90.000 €</strong></td><td>Programa principal: 70.000 €. El seguro de la gestante y del bebé está incluido.</td></tr>
+<tr><td><a href="/es/countries/ukraine">Ucrania</a></td><td><strong>desde 51.450 € hasta unos 65.000 €</strong></td><td>Parte baja: óvulos propios, parto en Ucrania. Parte alta: óvulos donados, parto en Praga. Solo parejas heterosexuales casadas.</td></tr>
+<tr><td><a href="/es/countries/albania">Albania</a></td><td><strong>unos 67.000 € – 95.000 €</strong></td><td>Unos 67.000 € con embriones propios, trámite del certificado de nacimiento incluido; unos 71.000 € por FIV con óvulos donados en Tirana y parto en Praga; programas garantizados, unos 95.000 €.</td></tr>
+<tr><td><a href="/es/countries/mexico">México</a></td><td><strong>unos 60.000 € – 75.000 €</strong></td><td>Parte baja con sus propios embriones; parte alta con donante de óvulos o programa garantizado. El seguro del recién nacido no está incluido.</td></tr>
+<tr><td><a href="/es/countries/colombia">Colombia</a></td><td><strong>47.900 € / 69.500 €</strong></td><td>47.900 € por 1 FIV + 2 transferencias; 69.500 € por el programa garantizado. Actualmente no aconsejamos iniciar un nuevo programa: hay un proyecto de ley de prohibición.</td></tr>
+<tr><td><a href="/es/countries/armenia">Armenia</a></td><td><strong>desde 75.000 USD (≈ 70.000 €)</strong></td><td>Con donante de óvulos.</td></tr>
+<tr><td><a href="/es/countries/abu-dhabi">Abu Dabi</a></td><td><strong>75.000 – 260.000 USD (≈ 70.000 € – 243.000 €)</strong></td><td>Cuatro opciones: 75.000 USD (≈ 70.000 €), 100.000 USD (≈ 93.500 €), 150.000 USD (≈ 140.000 €) y 260.000 USD (≈ 243.000 €). El IVA del 5 %, el seguro de la gestante y la notaría se pagan aparte.</td></tr>
+<tr><td><a href="/es/countries/united-states">Estados Unidos</a></td><td><strong>120.000 – 180.000 USD (≈ 112.000 € – 168.000 €)</strong></td><td>Rango general del mercado, no un programa de ReproLegal.</td></tr>
+<tr><td><a href="/es/countries/canada">Canadá</a></td><td><strong>95.000 – 130.000 USD (≈ 89.000 € – 121.500 €)</strong></td><td>La búsqueda de una gestante suele ser larga.</td></tr>
+</tbody>
+</table>
+<p class="asof">Precios orientativos, diciembre de 2026. Importes en USD convertidos al tipo del BCE del 24 de diciembre de 2026. Las complicaciones médicas, las transferencias adicionales y los trámites legales en su país se facturan aparte y siempre se comunican por adelantado.</p>
     </div>
   </div>
 </section>
@@ -258,7 +255,7 @@ window.rlLoadGTM = function () {
     </div>
     <div class="cgrid reveal">
       <a class="cc" href="/es/countries/ukraine"><span class="cn">Ucrania</span><span class="cr">Europa del Este</span></a>
-      <a class="cc" href="/es/countries/georgia"><span class="cn">Georgia</span><span class="cr">Cáucaso</span><span class="cflag">Prohibición anunciada</span></a>
+      <a class="cc" href="/es/countries/georgia"><span class="cn">Georgia</span><span class="cr">Cáucaso</span><span class="cflag">Prohibida</span></a>
       <a class="cc" href="/es/countries/armenia"><span class="cn">Armenia</span><span class="cr">Cáucaso</span></a>
       <a class="cc" href="/es/countries/czechia"><span class="cn">República Checa</span><span class="cr">Europa Central</span></a>
       <a class="cc" href="/es/countries/albania"><span class="cn">Albania</span><span class="cr">Europa del Sur</span></a>
@@ -369,7 +366,7 @@ window.rlLoadGTM = function () {
   <div class="wrap narrow">
     <div class="sec-head reveal"><div class="rule"></div><div class="kicker" style="margin-top:20px">Preguntas</div><h2>Antes de empezar</h2></div>
     <div class="reveal">
-      <details open><summary>¿Cuánto cuesta un programa en total?</summary><div class="a">Depende del destino, de si ya tienen embriones y de si se necesita donante. El gráfico de arriba muestra el reparto habitual; el presupuesto detallado llega después de una breve llamada sobre su punto de partida médico y legal.</div></details>
+      <details open><summary>¿Cuánto cuesta un programa en total?</summary><div class="a">Depende del destino, de si ya tienen embriones y de si se necesita donante. La tabla de arriba muestra precios orientativos por destino; el presupuesto detallado llega después de una breve llamada sobre su punto de partida médico y legal.</div></details>
       <details><summary>¿Cuándo se paga y cuánto cada vez?</summary><div class="a">En cinco tramos ligados a hitos: firma, gestante asignada, transferencia realizada, latido confirmado, nacimiento y documentos. No se paga por una etapa que no ha ocurrido.</div></details>
       <details><summary>¿Cuánto dura todo el proceso?</summary><div class="a">Habitualmente entre 14 y 20 meses desde los primeros documentos hasta el vuelo de vuelta, teniendo en cuenta que la asignación y la respuesta a la FIV son variables biológicas.</div></details>
       <details><summary>¿Está garantizado el éxito?</summary><div class="a">No. El embarazo y el nacimiento dependen de factores médicos que nadie puede garantizar. Lo que sí está definido por contrato es qué ocurre, clínica y económicamente, si un ciclo no funciona.</div></details>
@@ -531,7 +528,5 @@ window.rlLoadGTM = function () {
 </footer>
 
 <script src="/assets/site.js" defer></script>
-<script>window.EXPL_I18N={"line items": "partidas", "Surrogate compensation and care": "Compensación y cuidados de la gestante", "Agency coordination": "Coordinación de la agencia", "Clinic, transfer, monitoring": "Clínica, transferencia, seguimiento", "Contracts, apostille, registration": "Contratos, apostilla, registro", "Contingency and insurance": "Contingencias y seguro", "Donor search, screening and cycle": "Búsqueda de donante, cribado y ciclo", "Contracts and documents": "Contratos y documentos", "Stimulation and monitoring": "Estimulación y seguimiento", "Retrieval and anaesthesia": "Punción y anestesia", "Laboratory, ICSI, culture": "Laboratorio, ICSI, cultivo", "Genetic testing": "Test genético", "Donor search and screening": "Búsqueda y cribado de la donante", "Coordination and legal": "Coordinación y aspectos legales", "Paid to the surrogate": "Pagado a la gestante", "Agency fee": "Honorarios de la agencia", "Medical expenses": "Gastos médicos", "Legal expenses": "Gastos legales", "Billed only if used": "Se factura solo si se utiliza", "Laboratory": "Laboratorio", "Optional add-on": "Opcional", "Paid to the donor": "Pagado a la donante", "Agency and legal": "Agencia y aspectos legales"};</script>
-<script src="/assets/explorer.js" defer></script>
 </body>
 </html>

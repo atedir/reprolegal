@@ -7,7 +7,7 @@ Static site on a Cloudflare Worker with static assets. No build step, no framewo
 index.html            home
 countries.html        destination matcher (data in content/destinations.json)
 countries/*.html      10 destination pages
-costs.html            cost explorer
+costs.html            prices by destination
 how-it-works.html     five stages
 programmes.html       programme types
 faq.html              FAQPage schema
@@ -19,7 +19,6 @@ ua/ de/ fr/ es/ it/   the same tree per language: pages from scripts/build-lang.
                       articles from scripts/translate-posts.mjs (Claude, missing ones only)
 assets/site.css       one stylesheet for every page
 assets/site.js        header, drawer, scroll reveals, counters, view counter
-assets/explorer.js    cost arc chart (index + costs only)
 assets/matcher.js     country matcher (countries only)
 img/                  webp images
 _worker.js            /api/views on KV, everything else static

@@ -665,3 +665,10 @@ html.rlp-open{overflow:hidden}
 .prose .sources a,.prose li a,.prose p a{overflow-wrap:anywhere}
 .prose.costs table:first-child{margin-top:0}
 @media (min-width:761px) and (max-width:1100px){.prose table{display:block;overflow-x:auto}}
+/* price table on the home page, price notes in the country matcher */
+.prose.homecosts{max-width:none}
+.homecosts .asof{margin-top:18px}
+.cnote{margin:12px 0 0;font-size:13.5px;line-height:1.55;color:var(--ink2)}
+.prose .pill{display:inline-block}
+@media (max-width:760px){.dcardc .top{flex-wrap:wrap}.pagehead .pill{white-space:normal}}
+@media (max-width:760px){.pagehead h1,.prose h2,.prose h3{hyphens:auto;-webkit-hyphens:auto;overflow-wrap:anywhere}.prose p,.prose li{overflow-wrap:anywhere}}
