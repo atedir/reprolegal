@@ -51,7 +51,7 @@ document.getElementById('popchips').addEventListener('click',function(e){var b=e
 function render(){
  var who=document.querySelector('input[name=who]:checked').value;
  document.getElementById('homenote').textContent=t(GROUPNOTE[chosen.g]);
- var match=DEST.filter(function(d){return d.allows.indexOf(who)>-1}), blocked=DEST.filter(function(d){return d.allows.indexOf(who)===-1});
+ var match=DEST.filter(function(d){return d.status!=='no'&&d.allows.indexOf(who)>-1}), blocked=DEST.filter(function(d){return d.status==='no'||d.allows.indexOf(who)===-1});
  document.getElementById('tally').innerHTML='<span><b>'+match.length+' '+t('of')+' '+DEST.length+'</b> '+t('destinations accept')+' '+t(WHO[who])+' '+t('resident in')+' '+t(chosen.n)+'.</span><span>'+t('Back home afterwards:')+' <b>'+t(GROUPSHORT[chosen.g])+'</b></span>';
  document.getElementById('cards').innerHTML=match.length?match.map(function(d){
   return '<div class="dcardc"><div class="top"><div><h3>'+d.n+'</h3><div class="region">'+d.r+'</div></div><span class="pill st-'+d.status+'">'+t(PILL[d.status])+'</span></div>'+alert(d)+
@@ -61,7 +61,7 @@ function render(){
   '<div style="margin-top:20px"><a class="go" href="'+P+'/countries/'+d.slug+'" style="font-family:var(--disp);font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--amber-dk)">Read about '+d.n+' →</a></div></div>'}).join('')
   :'<div class="emptystate">'+t('No destination in our list accepts')+' '+t(WHO[who])+' '+t('at the moment. That is worth a call rather than a form — the picture changes, and there may be a route we would only discuss case by case.')+'</div>';
  document.getElementById('blockedWrap').innerHTML=blocked.length?'<div class="sechead">'+t('Ruled out for your situation')+'</div><div class="cards">'+blocked.map(function(d){
-  return '<div class="dcardc no"><div class="top"><div><h3>'+d.n+'</h3><div class="region">'+d.r+'</div></div><span class="pill st-mid">'+t('Restricted')+'</span></div>'+alert(d)+'<p class="d">'+d.d+'</p><div class="blocked">Does not accept '+WHO[who]+'.</div></div>'}).join('')+'</div>':''}
+  return '<div class="dcardc no"><div class="top"><div><h3>'+d.n+'</h3><div class="region">'+d.r+'</div></div><span class="pill st-'+(d.status==='no'?'no':'mid')+'">'+t(d.status==='no'?PILL.no:'Restricted')+'</span></div>'+alert(d)+(d.status==='no'?'':'<p class="d">'+d.d+'</p><div class="blocked">Does not accept '+WHO[who]+'.</div>')+'</div>'}).join('')+'</div>':''}
 document.getElementById('whoChips').addEventListener('change',render);
 drawChips();render();
 
