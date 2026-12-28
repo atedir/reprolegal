@@ -8,6 +8,8 @@
    evergreen category, and spread out so neighbouring pages do not list the same three.
    Recency is the tie-breaker.
    Translated pages link to the article in their own language once it exists.
+   Two exceptions: a page whose block heading carries id="journal-picks" was linked by hand and is
+   left alone, and the articles in HAND_ONLY are linked only from such pages.
    Idempotent — rewrites the block between its markers instead of stacking copies.
        python3 scripts/link-countries.py
 """
@@ -25,6 +27,8 @@ ALIAS = {
 # who the article is written for → the 'allows' flag a destination needs to be useful to them
 AUDIENCE = [(r'same-sex|gay|lgbt', 'samesex'), (r'single fathers?|single men', 'singlef'),
             (r'single mothers?|single women', 'singlem')]
+HAND_ONLY = {'embryos-in-georgia-what-to-do-before-june-2027', 'surrogacy-after-georgia-ban-alternatives-2027',
+             'unusual-surrogacy-destinations-2027-reality-check'}
 START, END = '<!-- journal -->', '<!-- /journal -->'
 
 STOP = set('''with from what which that this their there after before about into than have
@@ -38,6 +42,7 @@ def text(html):
 
 arts = []
 for f in sorted(glob.glob('blog/*.html')):
+    if os.path.basename(f)[:-5] in HAND_ONLY: continue
     s = open(f, encoding='utf-8').read()
     t = re.search(r'<title>(.*?)\s*\|', s, re.S)
     if not t: continue
@@ -84,6 +89,7 @@ for code, folder in LANGS.items():
         f = os.path.join(folder, 'countries', d['slug'] + '.html')
         if not os.path.exists(f): continue
         s = open(f, encoding='utf-8').read()
+        if '<h2 id="journal-picks">' in s: continue
         s = re.sub(r'\n[ \t]*' + re.escape(START) + r'.*?' + re.escape(END), '', s, flags=re.S)
         items, english = [], False
         for a in picks[d['slug']]:

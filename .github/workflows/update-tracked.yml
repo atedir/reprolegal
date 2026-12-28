@@ -1,6 +1,8 @@
 name: Keep tracked articles up to date
 
-# Twice a week (Monday and Thursday), checks the articles in content/tracked-articles.json for news
+# Off schedule since 28 December 2026: the news checks are done by hand every three days
+# (Colombia, Georgia, Armenia; scripts/mark-checked.py records the date). This paid workflow
+# only runs when started by hand. It checks the articles in content/tracked-articles.json for news
 # (scripts/update-tracked.mjs). Nothing new: only "Last checked" moves. A change:
 # deep research, an edit of the English article and the Ukrainian original, and a
 # legal critic who verifies it independently. Only an approved update is published;
@@ -10,8 +12,6 @@ name: Keep tracked articles up to date
 # Spending is capped per run (TRACKED_BUDGET, dollars); unfinished work is kept in
 # content/tracked-state.json and the next run carries on from it.
 on:
-  schedule:
-    - cron: '0 6 * * 1,4'
   workflow_dispatch:
     inputs:
       slug:

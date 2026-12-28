@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * Keeps the articles listed in content/tracked-articles.json up to date. Run twice a
- * week by .github/workflows/update-tracked.yml. For each article:
+ * Keeps the articles listed in content/tracked-articles.json up to date. Run by hand from
+ * .github/workflows/update-tracked.yml (the schedule is off). For each article:
  *
  *   1. watcher      a quick web search: has anything material happened since the last check?
  *                   nothing → only the "Last checked" date moves, in every language
@@ -293,7 +293,7 @@ async function touchChecked(slug) {
     let s = await fs.readFile(f, 'utf8');
     if (!s.includes('name="tracked-checked"')) { console.log(`    ! ${l.dir || 'en'}: no tracking box yet, skipped`); continue; }
     s = s.replace(/(<meta name="tracked-checked" content=")[^"]*(")/, `$1${TODAY}$2`)
-         .replace(/(<span class="checked">)[^<]*(<\/span>)/, `$1${humanDate(TODAY, l.code)}$2`);
+         .replace(/(<span class="checked">)[^<]*(<\/span>)/g, `$1${humanDate(TODAY, l.code)}$2`);
     await fs.writeFile(f, s);
     n++;
   }

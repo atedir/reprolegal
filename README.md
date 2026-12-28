@@ -36,8 +36,12 @@ UI strings live in `content/i18n/<code>.json`. Articles are translated in CI: th
 workflow translates its new article, and `translate-journal.yml` fills in anything missing
 (run by hand, or automatically when an English article is pushed).
 
-Tracked articles (`content/tracked-articles.json`) are kept up to date by
-`update-tracked.yml`, every day: a watcher looks for news; on a change, a deep
+Tracked articles show a green "Checked <date>" badge. News on Colombia, Georgia and Armenia is
+checked by hand every three days; `python3 scripts/mark-checked.py <date> <slug> ...` records the
+check, and any change to the text is agreed with the owner first.
+
+The paid alternative, `update-tracked.yml`, runs only when started by hand on
+`content/tracked-articles.json`: a watcher looks for news; on a change, a deep
 researcher verifies it, an editor updates the English article and the Ukrainian original,
 and a legal critic re-checks it independently. Only an approved update is published (the
 other languages are re-translated from it); otherwise an issue is opened. With no news only
