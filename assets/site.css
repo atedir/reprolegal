@@ -673,6 +673,9 @@ html.rlp-open{overflow:hidden}
 @media (max-width:760px){.dcardc .top{flex-wrap:wrap}.pagehead .pill{white-space:normal}}
 @media (max-width:760px){.pagehead h1,.prose h2,.prose h3{hyphens:auto;-webkit-hyphens:auto;overflow-wrap:anywhere}.prose p,.prose li{overflow-wrap:anywhere}}
 /* dated update at the top of an article */
-.prose .notice.update{padding-bottom:12px}
+.prose .notice.update{padding-bottom:12px;background:#F7DFC6;border:0;border-left:6px solid var(--amber)}
+.prose .notice.update .uh{font-size:19px;line-height:1.4}
+.prose .notice.update ul{margin:0 0 12px}
+.prose .notice.update li{font-size:16px}
 .prose .notice.update p{margin:0 0 10px}
-.prose .notice.update a{font:inherit;letter-spacing:0;text-transform:none;text-decoration:underline}
+.prose .notice.update a{font:inherit;color:#7A4218;letter-spacing:0;text-transform:none;text-decoration:underline}
